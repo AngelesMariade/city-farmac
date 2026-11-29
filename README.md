@@ -1,40 +1,29 @@
-# City Farmac - Proyecto Producción Web
+# City Farmac - Instancia 2 (Base de Datos & ABM)
 
-Este proyecto corresponde al desarrollo maquetado y estructurado en PHP del sitio web y panel de administración para la farmacia y perfumería **City Farmac**.
+## 🚀 Instalación y Base de Datos
 
-## 1. Cómo abrir / levantar el proyecto
+1. Importar el archivo `city_farmac.sql` en tu servidor MySQL / phpMyAdmin.
+2. La base creará automáticamente las tablas relacionales (`categorias`, `marcas`, `productos`, `comentarios`) y cargará los seeders obligatorios.
 
-1. **Requisitos previos:**
-   - Servidor local PHP (XAMPP, WAMP, Laragon o servidor integrado de PHP).
-   - Navegador web moderno (Chrome, Edge, Firefox, etc.).
+## ⚙️ Configuración de Conexión
 
-2. **Pasos de instalación:**
-   - Copiar la carpeta del proyecto `city-farmac` dentro del directorio servidor de tu entorno local:
-     - En **XAMPP**: `C:/xampp/htdocs/city-farmac`
-     - En **WAMP**: `C:/wamp64/www/city-farmac`
-   - Iniciar el módulo de **Apache** desde el panel de control de XAMPP / WAMP.
-   - Abrir el navegador e ingresar a la dirección local:
-     ```text
-     http://localhost/city-farmac/index.php
-     ```
-
-> **Alternativa sin XAMPP (Servidor integrado de PHP):**
-> Abrir la consola en la raíz de la carpeta `city-farmac` y ejecutar:
-> `php -S localhost:8000`
-> Luego ingresar a `http://localhost:8000/index.php` en el navegador.
-
----
-
-## 2. Dónde se configura la Ruta Base (`BASE_URL`)
-
-La ruta base del proyecto se calcula dinámicamente o se ajusta en el archivo de configuración central:
-
-- **Archivo:** `config.php` (ubicado en la raíz del proyecto).
-- **Constante:** `BASE_URL`
+- **Archivo:** `includes/conexion.php`
 
 ```php
-// config.php
-$scriptName = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
-$baseUrl = rtrim($scriptName, '/') . '/';
-define('BASE_URL', $baseUrl);
+$host = 'localhost';$db   = 'city_farmac';
+$user = 'root';$pass = '';
 ```
+
+URLs del Proyecto
+
+Home Dinámica: index.php?page=home
+
+Catálogo: index.php?page=productos
+
+ABM Productos: index.php?page=admin-productos
+
+ABM Categorías: index.php?page=admin-categorias
+
+ABM Marcas: index.php?page=admin-marcas
+
+Moderación Comentarios: index.php?page=admin-comentarios

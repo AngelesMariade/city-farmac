@@ -1,22 +1,22 @@
 <?php
 
-/** @var array $destacados_mock */
-
-// Título de la página que se pasa al header
+/** @var Producto $modelProducto */
 
 $pageTitle = "City Farmac - Inicio";
+$destacados_db = $modelProducto->getHomeFeatured();
 
-
-// Función auxiliar para renderizar las estrellas de ranking (1 a 5)
-function renderRatingStars(int $rating): string
-{
-    $stars = '';
-    for ($i = 1; $i <= 5; $i++) {
-        $stars .= ($i <= $rating) ? '★' : '☆';
+if (!function_exists('renderRatingStars')) {
+    function renderRatingStars(int $rating): string
+    {
+        $stars = '';
+        for ($i = 1; $i <= 5; $i++) {
+            $stars .= ($i <= $rating) ? '★' : '☆';
+        }
+        return $stars;
     }
-    return $stars;
 }
 ?>
+
 <!-- Carrusel Banner Promocional -->
 <section class="carousel-container">
     <div class="carousel-slides">
@@ -59,10 +59,10 @@ function renderRatingStars(int $rating): string
     <h2 class="section-title">Productos Destacados</h2>
 
     <div class="products-grid">
-        <?php foreach ($destacados_mock as $producto): ?>
+        <?php foreach ($destacados_db as $producto): ?>
             <article class="product-card">
                 <img
-                    src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($producto['img']) ?>"
+                    src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($producto['imagen']) ?>"
                     alt="<?= htmlspecialchars($producto['nombre']) ?>"
                     class="product-card-img"
                     onerror="this.src='https://via.placeholder.com/300x200?text=City+Farmac'">
@@ -70,21 +70,18 @@ function renderRatingStars(int $rating): string
                     <span class="product-brand"><?= htmlspecialchars($producto['marca']) ?></span>
                     <h3 class="product-title"><?= htmlspecialchars($producto['nombre']) ?></h3>
 
-                    <div class="product-rating" aria-label="Calificación: <?= $producto['ranking'] ?> de 5 estrellas">
-                        <?= renderRatingStars($producto['ranking']) ?>
-                        <span>(<?= $producto['ranking'] ?>/5)</span>
+                    <div class="product-rating" aria-label="Calificación: <?= (int)$producto['ranking'] ?> de 5 estrellas">
+                        <?= renderRatingStars((int)$producto['ranking']) ?>
+                        <span>(<?= (int)$producto['ranking'] ?>/5)</span>
                     </div>
 
-                    <p class="product-price">$<?= number_format($producto['precio'], 2, ',', '.') ?></p>
+                    <p class="product-price">$<?= number_format((float)$producto['precio'], 2, ',', '.') ?></p>
 
-                    <a href="<?= BASE_URL ?>index.php?page=producto-detalle&id=<?= $producto['id'] ?>" class="btn-detail">
+                    <a href="<?= BASE_URL ?>index.php?page=producto-detalle&id=<?= (int)$producto['id'] ?>" class="btn-detail">
                         Ver detalle
                     </a>
                 </div>
             </article>
         <?php endforeach; ?>
     </div>
-</section>
-<section>
-
 </section>

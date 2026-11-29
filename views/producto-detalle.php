@@ -216,3 +216,60 @@ if (!function_exists('renderRatingStars')) {
     </div>
 </section>
 </div>
+
+<?php
+$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$producto = $modelProducto->getDetailPublic($id);
+
+// Regla: Producto inexistente o inactivo redirecciona a 404
+if (!$producto) {
+    header("HTTP/1.0 404 Not Found");
+    require_once __DIR__ . '/404.php';
+    exit;
+}
+
+$pageTitle = "City Farmac - " . $producto['nombre'];
+$comentarios = $modelComentario->getApprovedByProduct($id);
+$promedio_ranking = $modelComentario->getAverageRanking($id);
+?>
+
+<div class="product-detail-container">
+    <nav style="margin-bottom: 1.5rem;">
+        <a href="<?= BASE_URL ?>index.php?page=home">Inicio</a> &gt;
+        <a href="<?= BASE_URL ?>index.php?page=productos">Productos</a> &gt;
+        <span><?= htmlspecialchars($producto['nombre']) ?></span>
+    </nav>
+
+    <div class="product-detail-main">
+        <div class="product-detail-media">
+            <img src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($producto['imagen']) ?>" alt="<?= htmlspecialchars($producto['nombre']) ?>" class="product-detail-img" onerror="this.src='https://via.placeholder.com/500x400?text=City+Farmac'">
+        </div>
+
+        <div class="product-detail-info">
+            <span class="product-detail-brand"><?= htmlspecialchars($producto['marca']) ?></span>
+            <h1><?= htmlspecialchars($producto['nombre']) ?></h1>
+            <p>Modelo: <strong><?= htmlspecialchars($producto['modelo']) ?></strong></p>
+
+            <div class="product-rating">
+                <span style="color: goldenrod; font-size: 1.2rem;">★</span>
+                <strong><?= $promedio_ranking ?> / 5</strong>
+                <span style="color: var(--text-muted);">(<?= count($comentarios) ?> opiniones aprobadas)</span>
+            </div>
+
+            <p class="product-detail-price">$<?= number_format($producto['precio'], 2, ',', '.') ?></p>
+            <p><?= htmlspecialchars($producto['descripcion']) ?></p>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE COMENTARIOS APROBADOS -->
+    <div class="comments-section" style="margin-top: 3rem;">
+        <h3>Comentarios de Clientes</h3>
+        <?php foreach ($comentarios as $c): ?>
+            <div class="comment-item" style="background: #f8f9fa; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                <strong><?= htmlspecialchars($c['email']) ?></strong> (<?= $c['ranking'] ?>/5★)
+                <p><?= htmlspecialchars($c['comentario']) ?></p>
+                <small style="color: gray;"><?= $c['fecha_creacion'] ?></small>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>
