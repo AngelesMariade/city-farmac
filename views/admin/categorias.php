@@ -1,40 +1,124 @@
 <?php
+
+/** @var Categoria $modelCategoria */
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $pageTitle = "Gestión de Categorías - Admin";
 
-$categorias_admin = [
-    ['id' => 1, 'nombre' => 'Cuidado de la Piel', 'padre' => null, 'activo' => true],
-    ['id' => 2, 'nombre' => 'Facial', 'padre' => 'Cuidado de la Piel', 'activo' => true],
-    ['id' => 3, 'nombre' => 'Protectores Solares', 'padre' => 'Cuidado de la Piel', 'activo' => true],
-    ['id' => 4, 'nombre' => 'Perfumería', 'padre' => null, 'activo' => true],
-    ['id' => 5, 'nombre' => 'Perfumes Importados', 'padre' => 'Perfumería', 'activo' => false],
-];
+$old = $_SESSION['old_categoria'] ?? null;
+if ($old !== null) {
+    unset($_SESSION['old_categoria']);
+}
+
+$editarId = isset($_GET['editar']) ? (int)$_GET['editar'] : (int)($old['id'] ?? 0);
+$padreFiltro = (isset($_GET['padre']) && $_GET['padre'] !== '') ? (int)$_GET['padre'] : null;
+
+$todasCategorias = $modelCategoria->getAllAdmin();
+$categoriaEditar = null;
+
+if ($editarId > 0) {
+    foreach ($todasCategorias as $item) {
+        if ((int)$item['id'] === $editarId) {
+            $categoriaEditar = $item;
+            break;
+        }
+    }
+}
+
+// Prioridad: datos conservados tras error de validación > datos de edición desde BD > vacío
+$nombreForm = $old['nombre'] ?? ($categoriaEditar['nombre'] ?? '');
+$padreIdForm = array_key_exists('categoria_padre_id', (array)$old)
+    ? ($old['categoria_padre_id'] !== null ? (int)$old['categoria_padre_id'] : 0)
+    : (int)($categoriaEditar['categoria_padre_id'] ?? 0);
+
+// Categorías principales disponibles como padre (evita elegirse a sí misma al editar)
+$categoriasPadre = array_filter($todasCategorias, function ($item) use ($editarId) {
+    $esPrincipal = empty($item['categoria_padre_id']);
+    $noEsLaMisma = ($editarId <= 0) || ((int)$item['id'] !== $editarId);
+    return $esPrincipal && $noEsLaMisma;
+});
+
+// Por defecto: categorías principales. Con ?padre=ID: subcategorías de ese padre.
+$categoriaPadreSeleccionada = null;
+if ($padreFiltro !== null) {
+    foreach ($todasCategorias as $item) {
+        if ((int)$item['id'] === $padreFiltro) {
+            $categoriaPadreSeleccionada = $item;
+            break;
+        }
+    }
+    $categoriasListado = array_filter($todasCategorias, function ($item) use ($padreFiltro) {
+        return (int)($item['categoria_padre_id'] ?? 0) === $padreFiltro;
+    });
+} else {
+    $categoriasListado = array_filter($todasCategorias, function ($item) {
+        return empty($item['categoria_padre_id']);
+    });
+}
 ?>
 
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-    <h1>📁 Gestión de Categorías</h1>
+    <h1>
+        📁 Gestión de Categorías
+        <?php if ($categoriaPadreSeleccionada): ?>
+            <span style="font-size: 1rem; font-weight: normal; color: #64748b;">
+                — Subcategorías de <?= htmlspecialchars($categoriaPadreSeleccionada['nombre']) ?>
+            </span>
+        <?php endif; ?>
+    </h1>
+    <?php if ($padreFiltro !== null): ?>
+        <a href="<?= BASE_URL ?>index.php?page=admin-categorias" class="btn-sm btn-view">← Volver a Principales</a>
+    <?php endif; ?>
 </div>
 
+<?php include __DIR__ . '/../../includes/alerts.php'; ?>
+
 <div class="catalog-layout" style="grid-template-columns: 320px 1fr; margin: 0;">
-    <!-- Formulario Nueva/Editar Categoría -->
+    <!-- Formulario Nueva / Editar Categoría -->
     <div class="form-card" style="margin: 0; padding: 1.5rem;">
-        <h3>Crear / Editar Categoría</h3>
+        <h3><?= $editarId > 0 ? 'Editar Categoría #' . $editarId : 'Nueva Categoría' ?></h3>
         <br>
-        <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Categoría guardada (Simulación)');">
+        <form action="<?= BASE_URL ?>actions/admin_actions.php?action=guardar_categoria" method="POST">
+            <?php if ($editarId > 0): ?>
+                <input type="hidden" name="id" value="<?= $editarId ?>">
+            <?php endif; ?>
+
             <div class="form-group">
                 <label for="cat-nombre">Nombre de Categoría <span style="color: red;">*</span></label>
-                <input type="text" id="cat-nombre" name="nombre" class="form-control" required placeholder="Ej: Maquillaje">
+                <input
+                    type="text"
+                    id="cat-nombre"
+                    name="nombre"
+                    class="form-control"
+                    required
+                    placeholder="Ej: Maquillaje"
+                    value="<?= htmlspecialchars($nombreForm) ?>">
             </div>
 
             <div class="form-group">
                 <label for="cat-padre">Categoría Padre (Opcional)</label>
-                <select id="cat-padre" name="padre_id" class="form-control">
+                <select id="cat-padre" name="categoria_padre_id" class="form-control">
                     <option value="">-- Ninguna (Categoría Principal) --</option>
-                    <option value="1">Cuidado de la Piel</option>
-                    <option value="4">Perfumería</option>
+                    <?php foreach ($categoriasPadre as $cp): ?>
+                        <option value="<?= (int)$cp['id'] ?>" <?= ($padreIdForm === (int)$cp['id']) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($cp['nombre']) ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
             </div>
 
-            <button type="submit" class="btn-submit" style="width: 100%;">Guardar Categoría</button>
+            <button type="submit" class="btn-submit" style="width: 100%;">
+                <?= $editarId > 0 ? 'Actualizar Categoría' : 'Guardar Categoría' ?>
+            </button>
+
+            <?php if ($editarId > 0): ?>
+                <div style="margin-top: 0.75rem; text-align: center;">
+                    <a href="<?= BASE_URL ?>index.php?page=admin-categorias" style="font-size: 0.9rem;">Cancelar edición</a>
+                </div>
+            <?php endif; ?>
         </form>
     </div>
 
@@ -51,27 +135,54 @@ $categorias_admin = [
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($categorias_admin as $cat): ?>
+                <?php if (empty($categoriasListado)): ?>
                     <tr>
-                        <td>#<?= $cat['id'] ?></td>
-                        <td><strong><?= htmlspecialchars($cat['nombre']) ?></strong></td>
-                        <td><?= $cat['padre'] ? htmlspecialchars($cat['padre']) : '<span style="color: #94a3b8;">— Principal —</span>' ?></td>
-                        <td>
-                            <span class="badge <?= $cat['activo'] ? 'badge-active' : 'badge-inactive' ?>">
-                                <?= $cat['activo'] ? 'Activo' : 'Inactivo' ?>
-                            </span>
-                        </td>
-                        <td class="actions-cell">
-                            <button type="button" class="btn-sm btn-edit">Modificar</button>
-                            <button type="button" class="btn-sm btn-toggle" onclick="alert('Estado cambiado');">
-                                <?= $cat['activo'] ? 'Inactivar' : 'Activar' ?>
-                            </button>
-                            <?php if (!$cat['padre']): ?>
-                                <a href="<?= BASE_URL ?>index.php?page=admin-categorias&padre=<?= $cat['id'] ?>" class="btn-sm btn-view">Ver Subcategorías</a>
-                            <?php endif; ?>
+                        <td colspan="5" style="text-align: center;">
+                            <?= $padreFiltro !== null ? 'Esta categoría no tiene subcategorías.' : 'No hay categorías principales registradas.' ?>
                         </td>
                     </tr>
-                <?php endforeach; ?>
+                <?php else: ?>
+                    <?php foreach ($categoriasListado as $cat): ?>
+                        <?php
+                        $esSubcategoria = !empty($cat['categoria_padre_id']);
+                        $nombrePadre = $cat['padre_nombre'] ?? null;
+                        $activo = !empty($cat['activo']);
+                        ?>
+                        <tr>
+                            <td>#<?= (int)$cat['id'] ?></td>
+                            <td><strong><?= htmlspecialchars($cat['nombre']) ?></strong></td>
+                            <td>
+                                <?= $nombrePadre
+                                    ? htmlspecialchars($nombrePadre)
+                                    : '<span style="color: #94a3b8;">— Principal —</span>' ?>
+                            </td>
+                            <td>
+                                <span class="badge <?= $activo ? 'badge-active' : 'badge-inactive' ?>">
+                                    <?= $activo ? 'Activo' : 'Inactivo' ?>
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <a
+                                    href="<?= BASE_URL ?>index.php?page=admin-categorias&editar=<?= (int)$cat['id'] ?><?= $padreFiltro !== null ? '&padre=' . $padreFiltro : '' ?>"
+                                    class="btn-sm btn-edit">
+                                    Modificar
+                                </a>
+                                <a
+                                    href="<?= BASE_URL ?>actions/admin_actions.php?action=toggle_categoria&id=<?= (int)$cat['id'] ?>"
+                                    class="btn-sm btn-toggle">
+                                    <?= $activo ? 'Inactivar' : 'Activar' ?>
+                                </a>
+                                <?php if (!$esSubcategoria): ?>
+                                    <a
+                                        href="<?= BASE_URL ?>index.php?page=admin-categorias&padre=<?= (int)$cat['id'] ?>"
+                                        class="btn-sm btn-view">
+                                        Ver Subcategorías
+                                    </a>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
