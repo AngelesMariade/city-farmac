@@ -1,50 +1,65 @@
 CREATE DATABASE IF NOT EXISTS `city_farmac` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `city_farmac`;
 
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `comentarios`;
+DROP TABLE IF EXISTS `productos`;
+DROP TABLE IF EXISTS `categorias`;
+DROP TABLE IF EXISTS `marcas`;
+SET FOREIGN_KEY_CHECKS = 1;
+
 -- 1. Tabla Categorías (autorrelación)
-CREATE TABLE IF NOT EXISTS `categorias` (
+CREATE TABLE `categorias` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `nombre` VARCHAR(100) NOT NULL,
   `categoria_padre_id` INT DEFAULT NULL,
-  `activo` TINYINT(1) DEFAULT 1,
-  FOREIGN KEY (`categoria_padre_id`) REFERENCES `categorias`(`id`) ON DELETE SET NULL
-) ENGINE=InnoDB;
+  `activo` TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT `fk_categorias_padre`
+    FOREIGN KEY (`categoria_padre_id`) REFERENCES `categorias`(`id`)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. Tabla Marcas
-CREATE TABLE IF NOT EXISTS `marcas` (
+CREATE TABLE `marcas` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `nombre` VARCHAR(100) NOT NULL UNIQUE,
-  `activo` TINYINT(1) DEFAULT 1
-) ENGINE=InnoDB;
+  `activo` TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3. Tabla Productos
-CREATE TABLE IF NOT EXISTS `productos` (
+CREATE TABLE `productos` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `nombre` VARCHAR(255) NOT NULL,
   `descripcion` TEXT,
   `modelo` VARCHAR(100),
   `precio` DECIMAL(10,2) NOT NULL,
   `imagen` VARCHAR(255) DEFAULT 'default.jpg',
-  `destacado` TINYINT(1) DEFAULT 0,
-  `activo` TINYINT(1) DEFAULT 1,
+  `destacado` TINYINT(1) NOT NULL DEFAULT 0,
+  `activo` TINYINT(1) NOT NULL DEFAULT 1,
   `categoria_id` INT NOT NULL,
   `marca_id` INT NOT NULL,
-  FOREIGN KEY (`categoria_id`) REFERENCES `categorias`(`id`) ON DELETE CASCADE,
-  FOREIGN KEY (`marca_id`) REFERENCES `marcas`(`id`) ON DELETE CASCADE
-) ENGINE=InnoDB;
+  CONSTRAINT `fk_productos_categoria`
+    FOREIGN KEY (`categoria_id`) REFERENCES `categorias`(`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_productos_marca`
+    FOREIGN KEY (`marca_id`) REFERENCES `marcas`(`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Tabla Comentarios
-CREATE TABLE IF NOT EXISTS `comentarios` (
+CREATE TABLE `comentarios` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `producto_id` INT NOT NULL,
   `email` VARCHAR(150) NOT NULL,
   `comentario` TEXT NOT NULL,
   `ranking` TINYINT NOT NULL CHECK (ranking BETWEEN 1 AND 5),
   `ip` VARCHAR(45) NOT NULL,
-  `aprobado` TINYINT(1) DEFAULT 0,
-  `fecha_creacion` DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (`producto_id`) REFERENCES `productos`(`id`) ON DELETE CASCADE
-) ENGINE=InnoDB;
+  `aprobado` TINYINT(1) NOT NULL DEFAULT 0,
+  `fecha_creacion` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_comentarios_producto`
+    FOREIGN KEY (`producto_id`) REFERENCES `productos`(`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- SEEDERS / DATOS DE PRUEBA
 
@@ -61,7 +76,6 @@ INSERT INTO `categorias` (`id`, `nombre`, `categoria_padre_id`, `activo`) VALUES
 (1, 'Cuidado de la Piel', NULL, 1),
 (2, 'Perfumería y Fragancias', NULL, 1),
 (3, 'Cuidado Capilar', NULL, 1),
--- Subcategorías
 (4, 'Facial', 1, 1),
 (5, 'Corporal', 1, 1),
 (6, 'Perfumes Importados', 2, 1),
@@ -75,22 +89,22 @@ INSERT INTO `productos` (`id`, `nombre`, `descripcion`, `modelo`, `precio`, `ima
 (2, 'Protector Solar SPF 50 Emulsion', 'Hidrata y nutre la piel. Ideal para pieles sensibles.', 'Emulsion 250ml', 24960.00, 'protectorsolar.jpg', 1, 1, 5, 1),
 (3, 'Perfume Ciel Love x 30ml', 'Aroma dulce y delicado con notas florales.', 'Femenino 30ml', 26400.00, 'perfume.jpg', 1, 1, 6, 2),
 (4, 'Crema Corporal Reafirmante NIVEA Q10', 'Fórmula que reafirma visiblemente la piel en 7 días.', 'Q10 Pura 250ml', 15000.00, 'nivea.jpg', 1, 1, 5, 3),
-(5, 'Shampoo Elvive Reparacion Total Keratin', 'Repara, fortalece y protege la fibra capilar.', 'Total Repair 200ml', 8800.00, 'elvive keratin.jpg', 1, 1, 8, 4),
+(5, 'Shampoo Elvive Reparacion Total Keratin', 'Repara, fortalece y protege la fibra capilar.', 'Total Repair 200ml', 8800.00, 'elvivekeratin.jpg', 1, 1, 8, 4),
 (6, 'Jabon Liquido Corporal Baby Dove', 'Delicada limpieza que ayuda a reponer los nutrientes esenciales.', 'Humectacion 200ml', 6700.00, 'jabonliquido.jpg', 0, 1, 5, 5),
 (7, 'Serum Facial Dermaglos Acido Hialuronico', 'Previene arrugas y aporta firmeza a la piel.', 'Serum 30ml', 28900.00, 'cremafacial.jpg', 1, 1, 4, 1),
-(8, 'Ciel Rose Body Splash', 'Fragancia refrescante para usar todos los días.', 'Splash 200ml', 12300.00, 'ciel body splash.jpg', 0, 1, 7, 2),
-(9, 'Nivea Milk Nutritiva Corporal', 'Humectación profunda para piel extra seca.', 'Milk 400ml', 18500.00, 'nivea milk.jpg', 0, 1, 5, 3),
-(10, 'Acondicionador Elvive Reparacion Total', 'Complemento ideal para nutrición capilar.', 'Total Repair 200ml', 8800.00, 'shampoo.jpg', 0, 1, 8, 4),
-(11, 'Jabón en Barra Dove Original', 'Con 1/4 de crema humectante.', 'Barra 90g', 3200.00, 'jabon dove.jpg', 0, 1, 5, 5),
+(8, 'Ciel Rose Body Splash', 'Fragancia refrescante para usar todos los días.', 'Splash 200ml', 12300.00, 'cielbodysplash.jpg', 0, 1, 7, 2),
+(9, 'Nivea Milk Nutritiva Corporal', 'Humectación profunda para piel extra seca.', 'Milk 400ml', 18500.00, 'niveamilk.jpg', 0, 1, 5, 3),
+(10, 'Acondicionador Elvive Reparacion Total', 'Complemento ideal para nutrición capilar.', 'Total Repair 200ml', 8800.00, 'elvivekeratin.jpg', 0, 1, 8, 4),
+(11, 'Jabón en Barra Dove Original', 'Con 1/4 de crema humectante.', 'Barra 90g', 3200.00, 'jabondove.jpg', 0, 1, 5, 5),
 (12, 'Dermaglos Gel de Limpieza Facial', 'Limpia en profundidad sin resecar la piel.', 'Gel 150ml', 19400.00, 'cremafacial.jpg', 1, 1, 4, 1),
-(13, 'Perfume Ciel Crystal EDP', 'Elegante y sofisticado.', 'EDP 50ml', 31000.00, 'ciel crystal.jpg', 1, 1, 6, 2),
-(14, 'Nivea Sun Protector Solar FPS 30', 'Protección inmediata contra rayos UVA/UVB.', 'Sun 200ml', 21500.00, 'nivea solar.jpg', 0, 1, 5, 3),
-(15, 'Tratamiento Capilar Elvive Oleo Extraordinario', 'Nutrición universal para cabellos secos.', 'Oleo 100ml', 16200.00, 'elvive oleo.jpg', 1, 1, 9, 4),
-(16, 'Dove Desodorante Roll On Original', '48 horas de protección y cuidado.', 'Roll On 50ml', 4500.00, 'dove desodorante.jpg', 0, 1, 5, 5),
-(17, 'Dermaglos Crema Manos y Uñas', 'Repara la sequedad en manos agrietadas.', 'Crema 50g', 9800.00, 'dermaglos manos.jpg', 0, 1, 5, 1),
+(13, 'Perfume Ciel Crystal EDP', 'Elegante y sofisticado.', 'EDP 50ml', 31000.00, 'cielcrystal.jpg', 1, 1, 6, 2),
+(14, 'Nivea Sun Protector Solar FPS 30', 'Protección inmediata contra rayos UVA/UVB.', 'Sun 200ml', 21500.00, 'niveasolar.jpg', 0, 1, 5, 3),
+(15, 'Tratamiento Capilar Elvive Oleo Extraordinario', 'Nutrición universal para cabellos secos.', 'Oleo 100ml', 16200.00, 'elviveoleo.jpg', 1, 1, 9, 4),
+(16, 'Dove Desodorante Roll On Original', '48 horas de protección y cuidado.', 'Roll On 50ml', 4500.00, 'dovedesodorante.jpg', 0, 1, 5, 5),
+(17, 'Dermaglos Crema Manos y Uñas', 'Repara la sequedad en manos agrietadas.', 'Crema 50g', 9800.00, 'dermaglosmanos.jpg', 0, 1, 5, 1),
 (18, 'Ciel Nuit Perfume Concentrado (Inactivo)', 'Fragancia nocturna intensa.', 'EDP 30ml', 27000.00, 'ciel nuit.jpg', 0, 0, 6, 2),
 (19, 'Nivea Soft Crema Multipropósito (Inactiva)', 'Hidratación refrescante para cara, cuerpo y manos.', 'Soft 100ml', 11000.00, 'nivea soft.jpg', 0, 0, 4, 3),
-(20, 'Máscara Capilar Elvive Keratin (Inactiva)', 'Tratamiento intensivo de reparación.', 'Máscara 300g', 14500.00, 'elvive keratin.jpg', 0, 0, 9, 4);
+(20, 'Máscara Capilar Elvive Keratin (Inactiva)', 'Tratamiento intensivo de reparación.', 'Máscara 300g', 14500.00, 'elvivekeratin.jpg', 0, 0, 9, 4);
 
 -- 30 Comentarios (Aprobados y Pendientes)
 INSERT INTO `comentarios` (`producto_id`, `email`, `comentario`, `ranking`, `ip`, `aprobado`, `fecha_creacion`) VALUES
