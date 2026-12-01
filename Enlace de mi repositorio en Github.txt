@@ -1,2 +1,2 @@
 Enlace de mi repositorio en Github:
-https://github.com/AngelesMariade/city-farmac
+https://github.com/AngelesMariade/city-farmac.git
