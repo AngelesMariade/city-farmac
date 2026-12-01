@@ -30,24 +30,32 @@ class Producto
                     FROM comentarios cm
                     WHERE cm.producto_id = p.id
                       AND cm.aprobado = 1
-                )), 0) AS ranking";
+                ), 1), 0) AS ranking";
     }
 
+    // 6 productos al azar entre los 10 mejor ranqueados o destacados (visibles)
     public function getHomeFeatured()
     {
         $ratingExpr = $this->getRatingSelectSQL();
-        $sql = "SELECT p.*, m.nombre AS marca, {$ratingExpr} "
-            . $this->getBaseVisibilitySQL() . "
-                AND (
-                    p.destacado = 1
-                    OR (
-                        SELECT COALESCE(AVG(cm.ranking), 0)
-                        FROM comentarios cm
-                        WHERE cm.producto_id = p.id
-                          AND cm.aprobado = 1
-                    ) >= 4
-                )
-                ORDER BY RAND() LIMIT 6";
+        $baseVis = $this->getBaseVisibilitySQL();
+
+        $sql = "SELECT sub.*
+                FROM (
+                    (
+                        SELECT p.*, m.nombre AS marca, {$ratingExpr}
+                        {$baseVis}
+                        ORDER BY ranking DESC, p.id DESC
+                        LIMIT 10
+                    )
+                    UNION
+                    (
+                        SELECT p.*, m.nombre AS marca, {$ratingExpr}
+                        {$baseVis}
+                          AND p.destacado = 1
+                    )
+                ) AS sub
+                ORDER BY RAND()
+                LIMIT 6";
 
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll();
@@ -61,11 +69,12 @@ class Producto
 
         if ($cat_id) {
             $sql .= " AND (p.categoria_id = ? OR c.categoria_padre_id = ?)";
-            $params[] = $cat_id;
-            $params[] = $cat_id;
+            $params[] = (int)$cat_id;
+            $params[] = (int)$cat_id;
         }
 
         if (!empty($marca_ids)) {
+            $marca_ids = array_map('intval', $marca_ids);
             $in = str_repeat('?,', count($marca_ids) - 1) . '?';
             $sql .= " AND p.marca_id IN ($in)";
             $params = array_merge($params, $marca_ids);
@@ -99,7 +108,7 @@ class Producto
             . $this->getBaseVisibilitySQL() . "
                 AND p.id = ?";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([$id]);
+        $stmt->execute([(int)$id]);
         return $stmt->fetch();
     }
 
@@ -113,8 +122,9 @@ class Producto
         $params = [];
 
         if ($cat_id) {
-            $sql .= " WHERE p.categoria_id = ?";
-            $params[] = $cat_id;
+            $sql .= " WHERE (p.categoria_id = ? OR c.categoria_padre_id = ?)";
+            $params[] = (int)$cat_id;
+            $params[] = (int)$cat_id;
         }
 
         $sql .= " ORDER BY p.id DESC";
@@ -127,7 +137,7 @@ class Producto
     {
         $ratingExpr = $this->getRatingSelectSQL();
         $stmt = $this->pdo->prepare("SELECT p.*, {$ratingExpr} FROM productos p WHERE p.id = ?");
-        $stmt->execute([$id]);
+        $stmt->execute([(int)$id]);
         return $stmt->fetch();
     }
 
@@ -140,11 +150,11 @@ class Producto
                 $datos['descripcion'],
                 $datos['modelo'],
                 $datos['precio'],
-                $datos['categoria_id'],
-                $datos['marca_id'],
+                (int)$datos['categoria_id'],
+                (int)$datos['marca_id'],
                 $datos['imagen'],
-                $datos['destacado'],
-                $id
+                (int)$datos['destacado'],
+                (int)$id
             ];
         } else {
             $sql = "INSERT INTO productos (nombre, descripcion, modelo, precio, categoria_id, marca_id, imagen, destacado, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)";
@@ -153,10 +163,10 @@ class Producto
                 $datos['descripcion'],
                 $datos['modelo'],
                 $datos['precio'],
-                $datos['categoria_id'],
-                $datos['marca_id'],
+                (int)$datos['categoria_id'],
+                (int)$datos['marca_id'],
                 $datos['imagen'],
-                $datos['destacado']
+                (int)$datos['destacado']
             ];
         }
 
@@ -167,6 +177,6 @@ class Producto
     public function toggleEstado($id)
     {
         $stmt = $this->pdo->prepare("UPDATE productos SET activo = NOT activo WHERE id = ?");
-        return $stmt->execute([$id]);
+        return $stmt->execute([(int)$id]);
     }
 }

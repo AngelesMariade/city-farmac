@@ -1,4 +1,3 @@
-
 <?php
 
 class Categoria
@@ -18,6 +17,13 @@ class Categoria
                 ORDER BY COALESCE(c.categoria_padre_id, c.id) ASC, c.categoria_padre_id IS NOT NULL ASC, c.id ASC";
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll();
+    }
+
+    public function getById($id)
+    {
+        $stmt = $this->pdo->prepare("SELECT * FROM categorias WHERE id = ?");
+        $stmt->execute([(int)$id]);
+        return $stmt->fetch();
     }
 
     public function getTreePublic()
@@ -51,7 +57,7 @@ class Categoria
 
         if ($padre_id !== null) {
             $sql .= " AND categoria_padre_id = ?";
-            $params[] = $padre_id;
+            $params[] = (int)$padre_id;
         } else {
             $sql .= " AND categoria_padre_id IS NULL";
         }
@@ -70,14 +76,14 @@ class Categoria
     {
         $sql = "INSERT INTO categorias (nombre, categoria_padre_id, activo) VALUES (?, ?, 1)";
         $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute([$nombre, $padre_id]);
+        return $stmt->execute([$nombre, $padre_id !== null ? (int)$padre_id : null]);
     }
 
     public function actualizar($id, $nombre, $padre_id = null)
     {
         $sql = "UPDATE categorias SET nombre = ?, categoria_padre_id = ? WHERE id = ?";
         $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute([$nombre, $padre_id, (int)$id]);
+        return $stmt->execute([$nombre, $padre_id !== null ? (int)$padre_id : null, (int)$id]);
     }
 
     public function toggleEstado($id)

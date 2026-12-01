@@ -1,4 +1,5 @@
 <?php
+
 class Marca
 {
     private $pdo;
@@ -23,21 +24,23 @@ class Marca
     public function getById($id)
     {
         $stmt = $this->pdo->prepare("SELECT * FROM marcas WHERE id = ?");
-        $stmt->execute([$id]);
+        $stmt->execute([(int)$id]);
         return $stmt->fetch();
     }
 
     public function existeNombre($nombre, $excluir_id = null)
     {
-        $sql = "SELECT COUNT(*) FROM marcas WHERE nombre = ?";
+        $sql = "SELECT COUNT(*) FROM marcas WHERE LOWER(nombre) = LOWER(?)";
         $params = [$nombre];
+
         if ($excluir_id) {
             $sql .= " AND id != ?";
-            $params[] = $excluir_id;
+            $params[] = (int)$excluir_id;
         }
+
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
-        return $stmt->fetchColumn() > 0;
+        return (int)$stmt->fetchColumn() > 0;
     }
 
     public function crear($nombre)
@@ -49,12 +52,12 @@ class Marca
     public function actualizar($id, $nombre)
     {
         $stmt = $this->pdo->prepare("UPDATE marcas SET nombre = ? WHERE id = ?");
-        return $stmt->execute([$nombre, $id]);
+        return $stmt->execute([$nombre, (int)$id]);
     }
 
     public function toggleEstado($id)
     {
         $stmt = $this->pdo->prepare("UPDATE marcas SET activo = NOT activo WHERE id = ?");
-        return $stmt->execute([$id]);
+        return $stmt->execute([(int)$id]);
     }
 }
