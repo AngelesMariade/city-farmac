@@ -6,9 +6,11 @@
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $producto = ($id > 0) ? $modelProducto->getDetailPublic($id) : null;
 
-// Regla: Producto inexistente o inactivo redirecciona a 404
+// Regla: Producto inexistente o inactivo devuelve 404
 if (!$producto) {
-    header("HTTP/1.0 404 Not Found");
+    if (!headers_sent()) {
+        header("HTTP/1.0 404 Not Found");
+    }
     $pageTitle = "Producto no encontrado - City Farmac";
     require_once __DIR__ . '/404.php';
     return;
@@ -18,10 +20,12 @@ $pageTitle = "City Farmac - " . $producto['nombre'];
 $comentarios = $modelComentario->getApprovedByProduct($id);
 $promedio_ranking = $modelComentario->getAverageRanking($id);
 $ranking_estrellas = (int)round((float)$promedio_ranking);
+$imagenFile = !empty($producto['imagen']) ? $producto['imagen'] : 'default.jpg';
 
 if (!function_exists('renderRatingStars')) {
     function renderRatingStars(int $rating): string
     {
+        $rating = max(0, min(5, $rating));
         $stars = '';
         for ($i = 1; $i <= 5; $i++) {
             $stars .= ($i <= $rating) ? '★' : '☆';
@@ -35,16 +39,21 @@ if (!function_exists('renderRatingStars')) {
     <nav style="margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
         <a href="<?= BASE_URL ?>index.php?page=home" style="color: var(--primary);">Inicio</a> &gt;
         <a href="<?= BASE_URL ?>index.php?page=productos" style="color: var(--primary);">Productos</a> &gt;
+        <?php if (!empty($producto['categoria']) && !empty($producto['categoria_id'])): ?>
+            <a href="<?= BASE_URL ?>index.php?page=productos&cat=<?= (int)$producto['categoria_id'] ?>" style="color: var(--primary);">
+                <?= htmlspecialchars($producto['categoria']) ?>
+            </a> &gt;
+        <?php endif; ?>
         <span><?= htmlspecialchars($producto['nombre']) ?></span>
     </nav>
 
     <div class="product-detail-main">
         <div class="product-detail-media">
             <img
-                src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($producto['imagen']) ?>"
+                src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($imagenFile) ?>"
                 alt="<?= htmlspecialchars($producto['nombre']) ?>"
                 class="product-detail-img"
-                onerror="this.src='https://via.placeholder.com/500x400?text=City+Farmac'">
+                onerror="this.onerror=null;this.src='<?= BASE_URL ?>assets/img/default.jpg';">
         </div>
 
         <div class="product-detail-info">

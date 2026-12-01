@@ -8,6 +8,7 @@ $destacados_db = $modelProducto->getHomeFeatured();
 if (!function_exists('renderRatingStars')) {
     function renderRatingStars(int $rating): string
     {
+        $rating = max(0, min(5, $rating));
         $stars = '';
         for ($i = 1; $i <= 5; $i++) {
             $stars .= ($i <= $rating) ? '★' : '☆';
@@ -60,19 +61,24 @@ if (!function_exists('renderRatingStars')) {
 
     <div class="products-grid">
         <?php foreach ($destacados_db as $producto): ?>
+            <?php
+            $rankingVal = (float)($producto['ranking'] ?? 0);
+            $rankingStars = (int)round($rankingVal);
+            $imagenFile = !empty($producto['imagen']) ? $producto['imagen'] : 'default.jpg';
+            ?>
             <article class="product-card">
                 <img
-                    src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($producto['imagen']) ?>"
+                    src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($imagenFile) ?>"
                     alt="<?= htmlspecialchars($producto['nombre']) ?>"
                     class="product-card-img"
-                    onerror="this.src='https://via.placeholder.com/300x200?text=City+Farmac'">
+                    onerror="this.onerror=null;this.src='<?= BASE_URL ?>assets/img/default.jpg';">
                 <div class="product-card-body">
                     <span class="product-brand"><?= htmlspecialchars($producto['marca']) ?></span>
                     <h3 class="product-title"><?= htmlspecialchars($producto['nombre']) ?></h3>
 
-                    <div class="product-rating" aria-label="Calificación: <?= (int)$producto['ranking'] ?> de 5 estrellas">
-                        <?= renderRatingStars((int)$producto['ranking']) ?>
-                        <span>(<?= (int)$producto['ranking'] ?>/5)</span>
+                    <div class="product-rating" aria-label="Calificación: <?= htmlspecialchars((string)$rankingVal) ?> de 5 estrellas">
+                        <?= renderRatingStars($rankingStars) ?>
+                        <span>(<?= htmlspecialchars((string)$rankingVal) ?>/5)</span>
                     </div>
 
                     <p class="product-price">$<?= number_format((float)$producto['precio'], 2, ',', '.') ?></p>

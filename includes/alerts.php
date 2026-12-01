@@ -5,10 +5,13 @@
  * Se puede invocar directamente definiendo $alertType y $alertMessage antes de incluirlo,
  * o mediante parámetros GET en la URL (?status=success&msg=...).
  */
-$status = $alertType ?? $_GET['status'] ?? null;
-$message = $alertMessage ?? $_GET['msg'] ?? null;
+$rawStatus = $alertType ?? ($_GET['status'] ?? null);
+$rawMessage = $alertMessage ?? ($_GET['msg'] ?? null);
 
-if ($status && $message):
+$status = is_string($rawStatus) ? trim($rawStatus) : '';
+$message = is_string($rawMessage) ? trim($rawMessage) : '';
+
+if ($status !== '' && $message !== '' && in_array($status, ['success', 'error'], true)):
     $class = ($status === 'success') ? 'alert-success' : 'alert-error';
     $icon = ($status === 'success') ? '✓' : '⚠';
 ?>
@@ -19,4 +22,7 @@ if ($status && $message):
         </div>
         <button type="button" class="alert-close" onclick="this.parentElement.remove();" aria-label="Cerrar aviso">&times;</button>
     </div>
-<?php endif; ?>
+<?php
+endif;
+
+unset($rawStatus, $rawMessage, $status, $message, $class, $icon);
