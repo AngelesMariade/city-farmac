@@ -16,7 +16,7 @@
             <h1 class="auth-title">Crear Cuenta</h1>
             <p class="auth-subtitle">Registro de nuevo usuario para el panel</p>
 
-            <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Registro simulado correctamente.'); window.location.href='<?= BASE_URL ?>index.php?page=admin-login';">
+            <form action="#" method="POST" onsubmit="event.preventDefault(); window.location.href='<?= BASE_URL ?>index.php?page=admin-login';">
                 <div class="form-group">
                     <label for="reg-nombre">Nombre Completo</label>
                     <input type="text" id="reg-nombre" name="nombre" class="form-control" placeholder="Juan Pérez" required>
@@ -45,6 +45,7 @@
             </p>
         </div>
     </div>
+    <script src="<?= BASE_URL ?>assets/js/main.js"></script>
 </body>
 
 </html>

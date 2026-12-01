@@ -26,7 +26,7 @@ $secciones_panel = [
     <div class="form-card" style="margin: 0; padding: 1.5rem;">
         <h3>Crear / Editar Perfil</h3>
         <br>
-        <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Perfil y accesos guardados (Simulación)');">
+        <form action="#" method="POST" onsubmit="event.preventDefault();">
             <div class="form-group">
                 <label for="perf-nombre">Nombre del Perfil <span style="color: red;">*</span></label>
                 <input type="text" id="perf-nombre" name="nombre" class="form-control" required placeholder="Ej: Gestor de Stock">
@@ -37,8 +37,8 @@ $secciones_panel = [
                 <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; background: var(--bg-light); padding: 0.75rem; border-radius: 4px;">
                     <?php foreach ($secciones_panel as $key => $label): ?>
                         <label class="checkbox-label" style="font-size: 0.9rem;">
-                            <input type="checkbox" name="secciones[]" value="<?= $key ?>" checked>
-                            <?= $label ?>
+                            <input type="checkbox" name="secciones[]" value="<?= htmlspecialchars($key) ?>" checked>
+                            <?= htmlspecialchars($label) ?>
                         </label>
                     <?php endforeach; ?>
                 </div>
@@ -63,7 +63,7 @@ $secciones_panel = [
             <tbody>
                 <?php foreach ($perfiles_admin as $p): ?>
                     <tr>
-                        <td>#<?= $p['id'] ?></td>
+                        <td>#<?= (int) $p['id'] ?></td>
                         <td><strong><?= htmlspecialchars($p['nombre']) ?></strong></td>
                         <td>
                             <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
@@ -79,7 +79,7 @@ $secciones_panel = [
                         </td>
                         <td class="actions-cell">
                             <button type="button" class="btn-sm btn-edit">Modificar</button>
-                            <button type="button" class="btn-sm btn-toggle" onclick="alert('Estado del perfil actualizado');">
+                            <button type="button" class="btn-sm btn-toggle">
                                 <?= $p['activo'] ? 'Inactivar' : 'Activar' ?>
                             </button>
                         </td>

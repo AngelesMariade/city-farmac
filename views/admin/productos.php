@@ -1,12 +1,28 @@
 <?php
+
+/** @var Producto $modelProducto */
+/** @var Categoria $modelCategoria */
+
 $pageTitle = "Gestión de Productos - Admin";
 
-$productos_admin = [
-    ['id' => 1, 'nombre' => 'Crema Facial Dermaglos Ultra Hidratacion dia/noche x 50 gr', 'categoria' => 'Cuidado de la Piel', 'subcategoria' => 'Facial', 'marca' => 'Dermaglos', 'precio' => 25800, 'destacado' => true, 'activo' => true],
-    ['id' => 2, 'nombre' => 'Protector Solar FPS 50 Emulsion x 250 ml', 'categoria' => 'Cuidado de la Piel', 'subcategoria' => 'Protectores Solares', 'marca' => 'Dermaglos', 'precio' => 24960, 'destacado' => true, 'activo' => true],
-    ['id' => 3, 'nombre' => 'Perfume Ciel Love x 30 ml', 'categoria' => 'Perfumería', 'subcategoria' => 'Importados', 'marca' => 'Ciel', 'precio' => 26400, 'destacado' => false, 'activo' => true],
-    ['id' => 4, 'nombre' => 'Shampoo Reparación Intensa', 'categoria' => 'Cuidado Capilar', 'subcategoria' => 'Shampoos', 'marca' => 'Sedal', 'precio' => 8400, 'destacado' => false, 'activo' => false],
-];
+$todasCategorias = $modelCategoria->getAllAdmin();
+$categoriasPrincipales = array_filter($todasCategorias, static fn($c) => empty($c['categoria_padre_id']));
+$subcategoriasTodas = array_filter($todasCategorias, static fn($c) => !empty($c['categoria_padre_id']));
+
+$catSeleccionada = (isset($_GET['categoria']) && $_GET['categoria'] !== '') ? (int)$_GET['categoria'] : null;
+$subSeleccionada = (isset($_GET['subcategoria']) && $_GET['subcategoria'] !== '') ? (int)$_GET['subcategoria'] : null;
+
+$subcategoriasFiltradas = $catSeleccionada
+    ? array_filter($subcategoriasTodas, static fn($s) => (int)($s['categoria_padre_id'] ?? 0) === $catSeleccionada)
+    : $subcategoriasTodas;
+
+$filtroCatEfectivo = $subSeleccionada ?: $catSeleccionada;
+$productos_admin = $modelProducto->getAllAdmin($filtroCatEfectivo);
+
+$mapaCategorias = [];
+foreach ($todasCategorias as $c) {
+    $mapaCategorias[(int)$c['id']] = $c;
+}
 ?>
 
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
@@ -14,24 +30,37 @@ $productos_admin = [
     <a href="<?= BASE_URL ?>index.php?page=admin-producto-form" class="btn-submit" style="text-decoration: none; padding: 0.6rem 1.2rem; font-size: 0.9rem;">+ Nuevo Producto</a>
 </div>
 
+<?php include __DIR__ . '/../../includes/alerts.php'; ?>
+
 <div class="admin-toolbar">
-    <form class="filter-form" action="#" method="GET" onsubmit="event.preventDefault();">
+    <form class="filter-form" action="<?= BASE_URL ?>index.php" method="GET">
+        <input type="hidden" name="page" value="admin-productos">
         <label><strong>Filtrar:</strong></label>
-        <select name="categoria">
+
+        <select name="categoria" onchange="this.form.submit()">
             <option value="">Todas las Categorías</option>
-            <option value="piel">Cuidado de la Piel</option>
-            <option value="perfumeria">Perfumería</option>
-            <option value="capilar">Cuidado Capilar</option>
+            <?php foreach ($categoriasPrincipales as $cp): ?>
+                <?php $cpId = (int)$cp['id']; ?>
+                <option value="<?= $cpId ?>" <?= $catSeleccionada === $cpId ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($cp['nombre']) ?>
+                </option>
+            <?php endforeach; ?>
         </select>
 
-        <select name="subcategoria">
+        <select name="subcategoria" onchange="this.form.submit()">
             <option value="">Todas las Subcategorías</option>
-            <option value="facial">Facial</option>
-            <option value="solares">Protectores Solares</option>
-            <option value="importados">Importados</option>
+            <?php foreach ($subcategoriasFiltradas as $sc): ?>
+                <?php $scId = (int)$sc['id']; ?>
+                <option value="<?= $scId ?>" <?= $subSeleccionada === $scId ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($sc['nombre']) ?>
+                </option>
+            <?php endforeach; ?>
         </select>
 
-        <button type="button" class="btn-sm btn-view">Filtrar</button>
+        <button type="submit" class="btn-sm btn-view">Filtrar</button>
+        <?php if ($catSeleccionada || $subSeleccionada): ?>
+            <a href="<?= BASE_URL ?>index.php?page=admin-productos" class="btn-sm btn-toggle">Limpiar</a>
+        <?php endif; ?>
     </form>
 </div>
 
@@ -49,32 +78,52 @@ $productos_admin = [
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($productos_admin as $p): ?>
+            <?php if (empty($productos_admin)): ?>
                 <tr>
-                    <td>#<?= $p['id'] ?></td>
-                    <td>
-                        <strong><?= htmlspecialchars($p['nombre']) ?></strong>
-                        <?php if ($p['destacado']): ?>
-                            <span class="badge badge-featured">★ Destacado</span>
-                        <?php endif; ?>
-                    </td>
-                    <td><?= htmlspecialchars($p['categoria']) ?> &gt; <?= htmlspecialchars($p['subcategoria']) ?></td>
-                    <td><?= htmlspecialchars($p['marca']) ?></td>
-                    <td>$<?= number_format($p['precio'], 2, ',', '.') ?></td>
-                    <td>
-                        <span class="badge <?= $p['activo'] ? 'badge-active' : 'badge-inactive' ?>">
-                            <?= $p['activo'] ? 'Activo' : 'Inactivo' ?>
-                        </span>
-                    </td>
-                    <td class="actions-cell">
-                        <a href="<?= BASE_URL ?>index.php?page=admin-producto-form&id=<?= $p['id'] ?>" class="btn-sm btn-edit">Modificar</a>
-                        <button type="button" class="btn-sm btn-toggle" onclick="alert('Estado cambiado simuladamente');">
-                            <?= $p['activo'] ? 'Inactivar' : 'Activar' ?>
-                        </button>
-                        <a href="<?= BASE_URL ?>index.php?page=admin-comentarios&prod=<?= $p['id'] ?>" class="btn-sm btn-view">Ver Comentarios</a>
-                    </td>
+                    <td colspan="7" style="text-align: center;">No hay productos que coincidan con el filtro seleccionado.</td>
                 </tr>
-            <?php endforeach; ?>
+            <?php else: ?>
+                <?php foreach ($productos_admin as $p): ?>
+                    <?php
+                    $catIdProd = (int)($p['categoria_id'] ?? 0);
+                    $catInfo = $mapaCategorias[$catIdProd] ?? null;
+                    $padreIdProd = !empty($catInfo['categoria_padre_id']) ? (int)$catInfo['categoria_padre_id'] : null;
+
+                    if ($padreIdProd && isset($mapaCategorias[$padreIdProd])) {
+                        $catTexto = htmlspecialchars($mapaCategorias[$padreIdProd]['nombre']) . ' &gt; ' . htmlspecialchars($catInfo['nombre']);
+                    } else {
+                        $catTexto = htmlspecialchars($p['categoria'] ?? ($catInfo['nombre'] ?? '—'));
+                    }
+
+                    $activo = !empty($p['activo']);
+                    $destacado = !empty($p['destacado']);
+                    ?>
+                    <tr>
+                        <td>#<?= (int)$p['id'] ?></td>
+                        <td>
+                            <strong><?= htmlspecialchars($p['nombre']) ?></strong>
+                            <?php if ($destacado): ?>
+                                <span class="badge badge-featured">★ Destacado</span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $catTexto ?></td>
+                        <td><?= htmlspecialchars($p['marca']) ?></td>
+                        <td>$<?= number_format((float)$p['precio'], 2, ',', '.') ?></td>
+                        <td>
+                            <span class="badge <?= $activo ? 'badge-active' : 'badge-inactive' ?>">
+                                <?= $activo ? 'Activo' : 'Inactivo' ?>
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="<?= BASE_URL ?>index.php?page=admin-producto-form&id=<?= (int)$p['id'] ?>" class="btn-sm btn-edit">Modificar</a>
+                            <a href="<?= BASE_URL ?>actions/admin_actions.php?action=toggle_producto&id=<?= (int)$p['id'] ?>" class="btn-sm btn-toggle">
+                                <?= $activo ? 'Inactivar' : 'Activar' ?>
+                            </a>
+                            <a href="<?= BASE_URL ?>index.php?page=admin-comentarios&prod=<?= (int)$p['id'] ?>" class="btn-sm btn-view">Ver Comentarios</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </tbody>
     </table>
 </div>

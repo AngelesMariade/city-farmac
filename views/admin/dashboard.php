@@ -4,7 +4,7 @@ $pageTitle = "Inicio del Panel - City Farmac";
 
 <div style="margin-bottom: 2rem;">
     <h1 style="font-size: 1.8rem; color: #0f172a; margin-bottom: 0.5rem;">Bienvenido al Panel de Gestión</h1>
-    <p style="color: #64748b;">Desde aquí podés administrar todo el catálogo de productos, categorías, marcas, opiniones de clientes y permisos de usuarios.</p>
+    <p style="color: #64748b;">Desde aquí podés administrar el catálogo de productos, categorías, marcas y la moderación de comentarios.</p>
 </div>
 
 <div class="dashboard-grid">
@@ -30,17 +30,5 @@ $pageTitle = "Inicio del Panel - City Farmac";
         <span class="dash-card-icon">💬</span>
         <span class="dash-card-title">Comentarios</span>
         <span class="dash-card-desc">Aprobación y moderación de comentarios de clientes.</span>
-    </a>
-
-    <a href="<?= BASE_URL ?>index.php?page=admin-usuarios" class="dash-card">
-        <span class="dash-card-icon">👥</span>
-        <span class="dash-card-title">Usuarios</span>
-        <span class="dash-card-desc">Gestión de usuarios administradores.</span>
-    </a>
-
-    <a href="<?= BASE_URL ?>index.php?page=admin-perfiles" class="dash-card">
-        <span class="dash-card-icon">🔐</span>
-        <span class="dash-card-title">Perfiles y Permisos</span>
-        <span class="dash-card-desc">Asignación de roles y accesos a secciones.</span>
     </a>
 </div>

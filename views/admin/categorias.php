@@ -28,14 +28,27 @@ if ($editarId > 0) {
     }
 }
 
+$tieneSubcategorias = false;
+if ($editarId > 0) {
+    foreach ($todasCategorias as $item) {
+        if ((int)($item['categoria_padre_id'] ?? 0) === $editarId) {
+            $tieneSubcategorias = true;
+            break;
+        }
+    }
+}
+
 // Prioridad: datos conservados tras error de validación > datos de edición desde BD > vacío
 $nombreForm = $old['nombre'] ?? ($categoriaEditar['nombre'] ?? '');
 $padreIdForm = array_key_exists('categoria_padre_id', (array)$old)
     ? ($old['categoria_padre_id'] !== null ? (int)$old['categoria_padre_id'] : 0)
     : (int)($categoriaEditar['categoria_padre_id'] ?? 0);
 
-// Categorías principales disponibles como padre (evita elegirse a sí misma al editar)
-$categoriasPadre = array_filter($todasCategorias, function ($item) use ($editarId) {
+// Categorías principales disponibles como padre
+$categoriasPadre = array_filter($todasCategorias, function ($item) use ($editarId, $tieneSubcategorias) {
+    if ($tieneSubcategorias) {
+        return false;
+    }
     $esPrincipal = empty($item['categoria_padre_id']);
     $noEsLaMisma = ($editarId <= 0) || ((int)$item['id'] !== $editarId);
     return $esPrincipal && $noEsLaMisma;
@@ -116,7 +129,9 @@ if ($padreFiltro !== null) {
 
             <?php if ($editarId > 0): ?>
                 <div style="margin-top: 0.75rem; text-align: center;">
-                    <a href="<?= BASE_URL ?>index.php?page=admin-categorias" style="font-size: 0.9rem;">Cancelar edición</a>
+                    <a href="<?= BASE_URL ?>index.php?page=admin-categorias<?= $padreFiltro !== null ? '&padre=' . $padreFiltro : '' ?>" style="font-size: 0.9rem;">
+                        Cancelar edición
+                    </a>
                 </div>
             <?php endif; ?>
         </form>

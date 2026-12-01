@@ -17,7 +17,7 @@ $usuarios_admin = [
     <div class="form-card" style="margin: 0; padding: 1.5rem;">
         <h3>Crear / Editar Usuario</h3>
         <br>
-        <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Usuario guardado correctamente (Simulación)');">
+        <form action="#" method="POST" onsubmit="event.preventDefault();">
             <div class="form-group">
                 <label for="usr-nombre">Nombre Completo <span style="color: red;">*</span></label>
                 <input type="text" id="usr-nombre" name="nombre" class="form-control" required placeholder="Ej: Roberto Sánchez">
@@ -63,7 +63,7 @@ $usuarios_admin = [
             <tbody>
                 <?php foreach ($usuarios_admin as $u): ?>
                     <tr>
-                        <td>#<?= $u['id'] ?></td>
+                        <td>#<?= (int) $u['id'] ?></td>
                         <td><strong><?= htmlspecialchars($u['nombre']) ?></strong></td>
                         <td><?= htmlspecialchars($u['email']) ?></td>
                         <td><span class="badge" style="background-color: #e2e8f0; color: #334155;"><?= htmlspecialchars($u['perfil']) ?></span></td>
@@ -74,7 +74,7 @@ $usuarios_admin = [
                         </td>
                         <td class="actions-cell">
                             <button type="button" class="btn-sm btn-edit">Modificar</button>
-                            <button type="button" class="btn-sm btn-toggle" onclick="alert('Estado del usuario actualizado');">
+                            <button type="button" class="btn-sm btn-toggle">
                                 <?= $u['activo'] ? 'Inactivar' : 'Activar' ?>
                             </button>
                         </td>

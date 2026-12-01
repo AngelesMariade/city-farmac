@@ -1,30 +1,64 @@
 <?php
+
+/** @var Marca $modelMarca */
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $pageTitle = "Gestión de Marcas - Admin";
 
-$marcas_admin = [
-    ['id' => 1, 'nombre' => 'Dermaglos', 'activo' => true],
-    ['id' => 2, 'nombre' => 'Dermaglos', 'activo' => true],
-    ['id' => 3, 'nombre' => 'Ciel', 'activo' => true],
-    ['id' => 4, 'nombre' => 'Roemmers', 'activo' => false],
-];
+$old = $_SESSION['old_marca'] ?? null;
+if ($old !== null) {
+    unset($_SESSION['old_marca']);
+}
+
+$editarId = isset($_GET['editar']) ? (int)$_GET['editar'] : (int)($old['id'] ?? 0);
+$marcaEditar = ($editarId > 0) ? $modelMarca->getById($editarId) : null;
+
+// Prioridad: datos conservados tras error de validación > datos de edición desde BD > vacío
+$nombreForm = $old['nombre'] ?? ($marcaEditar['nombre'] ?? '');
+
+$marcas_admin = $modelMarca->getAllAdmin();
 ?>
 
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
     <h1>🏷️ Gestión de Marcas</h1>
 </div>
 
+<?php include __DIR__ . '/../../includes/alerts.php'; ?>
+
 <div class="catalog-layout" style="grid-template-columns: 320px 1fr; margin: 0;">
-    <!-- Formulario Nueva/Editar Marca -->
+    <!-- Formulario Nueva / Editar Marca -->
     <div class="form-card" style="margin: 0; padding: 1.5rem;">
-        <h3>Crear / Editar Marca</h3>
+        <h3><?= $editarId > 0 ? 'Editar Marca #' . $editarId : 'Nueva Marca' ?></h3>
         <br>
-        <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Marca guardada (Simulación)');">
+        <form action="<?= BASE_URL ?>actions/admin_actions.php?action=guardar_marca" method="POST">
+            <?php if ($editarId > 0): ?>
+                <input type="hidden" name="id" value="<?= $editarId ?>">
+            <?php endif; ?>
+
             <div class="form-group">
                 <label for="marca-nombre">Nombre de Marca <span style="color: red;">*</span></label>
-                <input type="text" id="marca-nombre" name="nombre" class="form-control" required placeholder="Ej: Nivea">
+                <input
+                    type="text"
+                    id="marca-nombre"
+                    name="nombre"
+                    class="form-control"
+                    required
+                    placeholder="Ej: Nivea"
+                    value="<?= htmlspecialchars($nombreForm) ?>">
             </div>
 
-            <button type="submit" class="btn-submit" style="width: 100%;">Guardar Marca</button>
+            <button type="submit" class="btn-submit" style="width: 100%;">
+                <?= $editarId > 0 ? 'Actualizar Marca' : 'Guardar Marca' ?>
+            </button>
+
+            <?php if ($editarId > 0): ?>
+                <div style="margin-top: 0.75rem; text-align: center;">
+                    <a href="<?= BASE_URL ?>index.php?page=admin-marcas" style="font-size: 0.9rem;">Cancelar edición</a>
+                </div>
+            <?php endif; ?>
         </form>
     </div>
 
@@ -40,23 +74,36 @@ $marcas_admin = [
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($marcas_admin as $m): ?>
+                <?php if (empty($marcas_admin)): ?>
                     <tr>
-                        <td>#<?= $m['id'] ?></td>
-                        <td><strong><?= htmlspecialchars($m['nombre']) ?></strong></td>
-                        <td>
-                            <span class="badge <?= $m['activo'] ? 'badge-active' : 'badge-inactive' ?>">
-                                <?= $m['activo'] ? 'Activo' : 'Inactivo' ?>
-                            </span>
-                        </td>
-                        <td class="actions-cell">
-                            <button type="button" class="btn-sm btn-edit">Modificar</button>
-                            <button type="button" class="btn-sm btn-toggle" onclick="alert('Estado cambiado');">
-                                <?= $m['activo'] ? 'Inactivar' : 'Activar' ?>
-                            </button>
-                        </td>
+                        <td colspan="4" style="text-align: center;">No hay marcas registradas.</td>
                     </tr>
-                <?php endforeach; ?>
+                <?php else: ?>
+                    <?php foreach ($marcas_admin as $m): ?>
+                        <?php $activo = !empty($m['activo']); ?>
+                        <tr>
+                            <td>#<?= (int)$m['id'] ?></td>
+                            <td><strong><?= htmlspecialchars($m['nombre']) ?></strong></td>
+                            <td>
+                                <span class="badge <?= $activo ? 'badge-active' : 'badge-inactive' ?>">
+                                    <?= $activo ? 'Activo' : 'Inactivo' ?>
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <a
+                                    href="<?= BASE_URL ?>index.php?page=admin-marcas&editar=<?= (int)$m['id'] ?>"
+                                    class="btn-sm btn-edit">
+                                    Modificar
+                                </a>
+                                <a
+                                    href="<?= BASE_URL ?>actions/admin_actions.php?action=toggle_marca&id=<?= (int)$m['id'] ?>"
+                                    class="btn-sm btn-toggle">
+                                    <?= $activo ? 'Inactivar' : 'Activar' ?>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
