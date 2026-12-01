@@ -1,58 +1,36 @@
-# City Farmac — Trabajo Práctico de Producción Web (Instancia 2)
+# City Farmac — Instancia 2
 
-Aplicación web para la cadena de farmacias y perfumerías **City Farmac**, evolucionada desde el maquetado inicial hacia una arquitectura dinámica con persistencia en **MySQL mediante PDO**, separación de responsabilidades, ABMs funcionales, moderación de comentarios y control de versiones con **Git**.
+Catálogo persistido y administrable para **City Farmac** (cadena de farmacias y perfumerías), desarrollado en **PHP 8+**, **MySQL/MariaDB**, **HTML**, **CSS** y **JavaScript**, con sitio público conectado a la base de datos y panel de administración.
 
----
+## Requisitos
 
-## 🛠️ Tecnologías Utilizadas
+- PHP 8.0 o superior con extensión `pdo_mysql` habilitada.
+- MySQL 8+ o MariaDB.
+- Servidor web local (Apache / XAMPP / Laragon / servidor embebido de PHP).
 
-- **Lenguaje de servidor:** PHP 8+
-- **Base de datos:** MySQL / MariaDB con acceso mediante **PDO** y sentencias preparadas
-- **Maquetación y Estilos:** HTML5, CSS3 (CSS Grid, Flexbox, variables CSS)
-- **Scripts del cliente:** JavaScript Vanilla y validaciones de formulario
-- **Control de versiones:** Git
+## Configuración de conexión a la base de datos
 
----
+Revisá `includes/conexion.php` (por defecto configurado para entorno local):
 
-## 🏗️ Arquitectura y Estructura del Proyecto
+- **Host:** `localhost`
+- **Base de datos:** `city_farmac`
+- **Usuario:** `root`
+- **Contraseña:** `""` (vacía)
+- **Charset:** `utf8mb4`
 
-- `config.php`: Configuración general de la aplicación, cálculo dinámico de `BASE_URL` y manejo de sesión.
-- `index.php`: Enrutador centralizado de vistas públicas y del panel de administración.
-- `includes/conexion.php`: Conexión a MySQL utilizando `PDO` con sentencias preparadas.
-- `includes/alerts.php`: Componente reutilizable para mostrar mensajes de éxito y error.
-- `models/`: Clases orientadas a objetos (`Categoria`, `Marca`, `Producto`, `Comentario`, etc.) con consultas preparadas (sin concatenación directa de datos del usuario).
-- `actions/admin_actions.php`: Procesamiento de altas, modificaciones, cambios de estado y moderación desde el panel administrativo.
-- `views/`: Vistas públicas (`home.php`, `producto-detalle.php`, etc.) sin SQL directo y vistas de administración (`views/admin/`).
-- `assets/`: Estilos, scripts y recursos gráficos/imágenes de productos.
-- `city_farmac.sql`: Script de estructura relacional y datos de la base de datos.
+## Creación de la base y carga de datos de prueba
 
----
+1. Abrí phpMyAdmin o la consola de MySQL/MariaDB.
+2. Ejecutá o importá el archivo `city_farmac.sql` (crea la base `city_farmac`, las tablas `categorias`, `marcas`, `productos` y `comentarios` con sus relaciones y claves foráneas, y carga los datos de prueba: 3 categorías principales con 2 subcategorías cada una, 5 marcas, 20 productos y 30 comentarios entre aprobados y pendientes).
 
-## 🗄️ Base de Datos y Reglas de Negocio
+## Ejecución del proyecto
 
-- **Estructura relacional (`city_farmac.sql`):** Tablas para `categorias` (autorreferenciada mediante `categoria_padre_id` para subcategorías), `marcas`, `productos` y `comentarios`, con claves foráneas y estados de activación (`activo` / baja lógica).
-- **Visibilidad pública:** Se muestran públicamente únicamente los elementos activos considerando el estado del producto, su marca, su categoría y su categoría padre; las entidades inexistentes o inactivas redirigen a `404`.
-- **Ranking promedio:** Calculado dinámicamente a partir de los comentarios aprobados (`aprobado = 1`).
-- **Consultas seguras:** Todas las operaciones con la base de datos utilizan sentencias preparadas (`prepare` y `execute`).
+1. Colocá la carpeta del proyecto dentro del directorio público de tu servidor web (por ejemplo `htdocs/city-farmac` o `www/city-farmac`).
+2. Accedé al sitio público desde el navegador (por ejemplo `http://localhost/city-farmac/index.php?page=home`) y al panel desde `http://localhost/city-farmac/index.php?page=admin-dashboard`.
 
----
+## Entregables incluidos
 
-## 📋 Funcionalidades Implementadas
-
-- **Catálogo público y detalle de producto:** Visualización dinámica, validación de existencia/estado y calificación promedio según comentarios aprobados.
-- **ABM de Categorías y Subcategorías:** Listado de categorías principales y acceso a subcategorías en la misma tabla (`?padre=ID`), alta con padre opcional, modificación, activar/inactivar, validación de nombre obligatorio y único dentro del mismo padre, mensajes de éxito/error y conservación de datos ingresados ante errores de validación.
-- **ABM de Productos:** Alta y modificación con validaciones de campos obligatorios y carga/validación de imágenes, junto con cambio de estado.
-- **ABM / Moderación de Comentarios:** Gestión y moderación de comentarios.
-
----
-
-## ⚙️ Configuración de la Ruta Base (`BASE_URL`)
-
-Para asegurar rutas autónomas sin importar la carpeta o el puerto donde se ejecute el proyecto, la URL base se calcula automáticamente en `config.php`:
-
-```php
-// config.php
-$scriptName = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
-$baseUrl = rtrim($scriptName, '/') . '/';
-define('BASE_URL', $baseUrl);
-```
+- Código fuente organizado con modelos por entidad y vistas sin consultas SQL.
+- Script SQL (`city_farmac.sql`) con estructura y datos de prueba.
+- Diagrama Entidad-Relación (DER) en imagen o PDF.
+- Historial de commits progresivos en Git sobre la Instancia 1 y este `README.md`.
