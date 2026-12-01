@@ -1,3 +1,4 @@
+
 <?php
 
 class Categoria
@@ -17,6 +18,30 @@ class Categoria
                 ORDER BY COALESCE(c.categoria_padre_id, c.id) ASC, c.categoria_padre_id IS NOT NULL ASC, c.id ASC";
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll();
+    }
+
+    public function getTreePublic()
+    {
+        $sql = "SELECT c.*
+                FROM categorias c
+                WHERE c.activo = 1 AND c.categoria_padre_id IS NULL
+                ORDER BY c.nombre ASC, c.id ASC";
+        $stmt = $this->pdo->query($sql);
+        $padres = $stmt->fetchAll();
+
+        $sqlSub = "SELECT *
+                   FROM categorias
+                   WHERE activo = 1 AND categoria_padre_id = ?
+                   ORDER BY nombre ASC, id ASC";
+        $stmtSub = $this->pdo->prepare($sqlSub);
+
+        foreach ($padres as &$padre) {
+            $stmtSub->execute([(int)$padre['id']]);
+            $padre['subs'] = $stmtSub->fetchAll();
+        }
+        unset($padre);
+
+        return $padres;
     }
 
     public function existeNombre($nombre, $padre_id = null, $excluir_id = null)
