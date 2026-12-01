@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once __DIR__ . '/config.php';
 
 $page = $_GET['page'] ?? 'home';
@@ -30,7 +34,7 @@ if (array_key_exists($page, $publicPages)) {
     require_once __DIR__ . '/' . $publicPages[$page];
     require_once __DIR__ . '/includes/footer.php';
 } elseif (array_key_exists($page, $adminPages)) {
-    if (in_array($page, ['admin-login', 'admin-registro'])) {
+    if (in_array($page, ['admin-login', 'admin-registro'], true)) {
         require_once __DIR__ . '/' . $adminPages[$page];
     } else {
         require_once __DIR__ . '/includes/admin_header.php';
