@@ -1,11 +1,15 @@
 <?php
-$host = 'localhost';
-$db   = 'city_farmac';
-$user = 'root';
-$pass = '';
-$charset = 'utf8mb4';
+if (!defined('DB_CONFIG')) {
+    require_once __DIR__ . '/../config.php';
+}
 
-$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
+$host    = DB_CONFIG['host'] ?? 'localhost';
+$db      = DB_CONFIG['dbname'] ?? 'city_farmac';
+$user    = DB_CONFIG['user'] ?? 'root';
+$pass    = DB_CONFIG['pass'] ?? '';
+$charset = DB_CONFIG['charset'] ?? 'utf8mb4';
+
+$dsn = "mysql:host={$host};dbname={$db};charset={$charset}";
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -16,5 +20,5 @@ try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (\PDOException $e) {
     error_log('Error de conexión a la base de datos: ' . $e->getMessage());
-    throw new \PDOException('Error de conexión con la base de datos.', (int)$e->getCode());
+    throw new \PDOException('Error de conexión con la base de datos.', (int) $e->getCode());
 }

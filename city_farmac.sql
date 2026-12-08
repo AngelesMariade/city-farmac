@@ -6,6 +6,11 @@ DROP TABLE IF EXISTS `comentarios`;
 DROP TABLE IF EXISTS `productos`;
 DROP TABLE IF EXISTS `categorias`;
 DROP TABLE IF EXISTS `marcas`;
+DROP TABLE IF EXISTS `perfil_seccion`;
+DROP TABLE IF EXISTS `usuarios`;
+DROP TABLE IF EXISTS `perfiles`;
+DROP TABLE IF EXISTS `secciones`;
+DROP TABLE IF EXISTS `areas_contacto`;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. Tabla Categorías (autorrelación)
@@ -61,9 +66,58 @@ CREATE TABLE `comentarios` (
     ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 5. Tabla Perfiles
+CREATE TABLE `perfiles` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `nombre` VARCHAR(100) NOT NULL UNIQUE,
+  `activo` TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Tabla Secciones del Panel
+CREATE TABLE `secciones` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `nombre` VARCHAR(100) NOT NULL,
+  `clave` VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. Tabla Intermedia Perfil <-> Sección
+CREATE TABLE `perfil_seccion` (
+  `perfil_id` INT NOT NULL,
+  `seccion_id` INT NOT NULL,
+  PRIMARY KEY (`perfil_id`, `seccion_id`),
+  CONSTRAINT `fk_perfil_seccion_perfil`
+    FOREIGN KEY (`perfil_id`) REFERENCES `perfiles`(`id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_perfil_seccion_seccion`
+    FOREIGN KEY (`seccion_id`) REFERENCES `secciones`(`id`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8. Tabla Usuarios
+CREATE TABLE `usuarios` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `nombre` VARCHAR(120) NOT NULL,
+  `email` VARCHAR(150) NOT NULL UNIQUE,
+  `password` VARCHAR(255) NOT NULL,
+  `perfil_id` INT DEFAULT NULL,
+  `activo` TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT `fk_usuarios_perfil`
+    FOREIGN KEY (`perfil_id`) REFERENCES `perfiles`(`id`)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. Tabla Áreas de Contacto (opcional si se gestionan/leen desde BD)
+CREATE TABLE `areas_contacto` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `nombre` VARCHAR(120) NOT NULL UNIQUE,
+  `email` VARCHAR(150) NOT NULL,
+  `activo` TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 -- SEEDERS / DATOS DE PRUEBA
 
--- 5 Marcas
+-- 10 Marcas
 INSERT INTO `marcas` (`id`, `nombre`, `activo`) VALUES
 (1, 'Dermaglos', 1),
 (2, 'Ciel', 1),
@@ -138,3 +192,38 @@ INSERT INTO `comentarios` (`producto_id`, `email`, `comentario`, `ranking`, `ip`
 (1, 'tomas@gmail.com', 'Comentario pendiente 1.', 4, '127.0.0.1', 0, '2026-10-28 09:00:00'),
 (2, 'micaela@gmail.com', 'Comentario pendiente 2.', 5, '127.0.0.1', 0, '2026-10-29 10:00:00'),
 (3, 'gonzalo@gmail.com', 'Comentario pendiente 3.', 3, '127.0.0.1', 0, '2026-10-30 11:00:00');
+
+-- SEEDERS INSTANCIA 3
+
+INSERT INTO `perfiles` (`id`, `nombre`, `activo`) VALUES
+(1, 'Administrador', 1),
+(2, 'Moderador', 1);
+
+INSERT INTO `secciones` (`id`, `nombre`, `clave`) VALUES
+(1, 'Productos', 'productos'),
+(2, 'Categorías', 'categorias'),
+(3, 'Marcas', 'marcas'),
+(4, 'Comentarios', 'comentarios'),
+(5, 'Usuarios', 'usuarios'),
+(6, 'Perfiles', 'perfiles');
+
+-- Administrador: acceso a todas las secciones
+INSERT INTO `perfil_seccion` (`perfil_id`, `seccion_id`) VALUES
+(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6);
+
+-- Moderador: solo comentarios
+INSERT INTO `perfil_seccion` (`perfil_id`, `seccion_id`) VALUES
+(2, 4);
+
+-- Usuarios de prueba (contraseña de ejemplo: Admin1234! y Moder1234! — reemplazá los hashes generados con password_hash(..., PASSWORD_BCRYPT) en tu entorno)
+
+INSERT INTO `usuarios` (`id`, `nombre`, `email`, `password`, `perfil_id`, `activo`) VALUES
+(1, 'Admin City Farmac', 'admin@cityfarmac.com', '$2y$10$dSI93SLf27Tee2ZilKeEyuciKsW1RY2.xqIp7M1al4Tc8hYvp.OtS', 1, 1),
+(2, 'Moderador Comentarios', 'moderador@cityfarmac.com', '$2y$10$tC010gnz2U27rqAvHWzQCOIegDp8.JP1bEz/K1BnR34Ag3SGCI/Cy', 2, 1);
+
+INSERT INTO `areas_contacto` (`id`, `nombre`, `email`, `activo`) VALUES
+(1, 'Atención al Cliente', 'atencion@cityfarmac.com', 1),
+(2, 'Ventas y Pedidos', 'ventas@cityfarmac.com', 1),
+(3, 'Perfumería y Cosmética', 'perfumeria@cityfarmac.com', 1),
+(4, 'Farmacia y Obras Sociales', 'farmacia@cityfarmac.com', 1),
+(5, 'Recursos Humanos', 'rrhh@cityfarmac.com', 1);
