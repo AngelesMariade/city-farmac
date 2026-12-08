@@ -74,3 +74,6 @@ $modelProducto   = new Producto($pdo);
 $modelComentario = new Comentario($pdo);
 $modelUsuario = new Usuario($pdo);
 $modelPerfil  = new Perfil($pdo);
+
+
+require_once __DIR__ . '/middleware/auth.php';

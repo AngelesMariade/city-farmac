@@ -1,0 +1,16 @@
+# Entorno y secretos
+.env
+storage/
+*.log
+
+# Dependencias / sistema
+vendor/
+node_modules/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Uploads temporales si no querés versionarlos (opcional)
+# assets/uploads/*
+# !assets/uploads/.gitkeep

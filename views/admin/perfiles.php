@@ -1,91 +1,64 @@
 <?php
-$pageTitle = "Perfiles y Permisos - Admin";
+require_once __DIR__ . '/../../controllers/perfil_controller.php';
+$perfilController = new PerfilController($modelPerfil);
 
-$perfiles_admin = [
-    ['id' => 1, 'nombre' => 'Administrador Total', 'secciones' => ['Productos', 'Categorías', 'Marcas', 'Comentarios', 'Usuarios', 'Perfiles'], 'activo' => true],
-    ['id' => 2, 'nombre' => 'Editor de Catálogo', 'secciones' => ['Productos', 'Categorías', 'Marcas'], 'activo' => true],
-    ['id' => 3, 'nombre' => 'Moderador de Opiniones', 'secciones' => ['Comentarios'], 'activo' => true],
-];
+$mensajeSuccess = null;
+$mensajeError   = null;
 
-$secciones_panel = [
-    'productos' => 'Productos',
-    'categorias' => 'Categorías',
-    'marcas' => 'Marcas',
-    'comentarios' => 'Comentarios',
-    'usuarios' => 'Usuarios',
-    'perfiles' => 'Perfiles y Permisos'
-];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion']) && $_POST['accion'] === 'guardar_permisos') {
+    $res = $perfilController->actualizarPermisos();
+    if ($res['ok']) {
+        $mensajeSuccess = $res['mensaje'];
+    } else {
+        $mensajeError = $res['error'];
+    }
+}
+
+$datos = $perfilController->index();
+$perfiles  = $datos['perfiles'];
+$secciones = $datos['secciones'];
+$matriz    = $datos['matriz'];
 ?>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-    <h1>🔐 Perfiles y Asignación de Permisos</h1>
-</div>
+<div class="admin-content">
+    <h2>Gestión de Perfiles y Permisos</h2>
+    <p>Configurá las secciones permitidas para cada perfil del sistema.</p>
 
-<div class="catalog-layout" style="grid-template-columns: 360px 1fr; margin: 0;">
-    <!-- Formulario Crear/Editar Perfil -->
-    <div class="form-card" style="margin: 0; padding: 1.5rem;">
-        <h3>Crear / Editar Perfil</h3>
-        <br>
-        <form action="#" method="POST" onsubmit="event.preventDefault();">
-            <div class="form-group">
-                <label for="perf-nombre">Nombre del Perfil <span style="color: red;">*</span></label>
-                <input type="text" id="perf-nombre" name="nombre" class="form-control" required placeholder="Ej: Gestor de Stock">
-            </div>
+    <?php if ($mensajeSuccess): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($mensajeSuccess, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
 
-            <div class="form-group">
-                <label><strong>Accesos a Secciones del Panel:</strong></label>
-                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; background: var(--bg-light); padding: 0.75rem; border-radius: 4px;">
-                    <?php foreach ($secciones_panel as $key => $label): ?>
-                        <label class="checkbox-label" style="font-size: 0.9rem;">
-                            <input type="checkbox" name="secciones[]" value="<?= htmlspecialchars($key) ?>" checked>
-                            <?= htmlspecialchars($label) ?>
+    <?php if ($mensajeError): ?>
+        <div class="alert alert-error"><?= htmlspecialchars($mensajeError, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
+
+    <?php foreach ($perfiles as $p): ?>
+        <div class="card-perfil mb-4">
+            <h3>Perfil: <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?></h3>
+            <p><?= htmlspecialchars($p['descripcion'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
+
+            <form method="POST" action="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>index.php?page=admin-perfiles">
+                <?= csrfInput() ?>
+                <input type="hidden" name="accion" value="guardar_permisos">
+                <input type="hidden" name="perfil_id" value="<?= (int) $p['id'] ?>">
+
+                <div class="permisos-grid">
+                    <?php
+                    $seccionesDelPerfil = $matriz[$p['id']] ?? [];
+                    foreach ($secciones as $sec):
+                        $checked = in_array((int) $sec['id'], $seccionesDelPerfil, true) ? 'checked' : '';
+                    ?>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="secciones[]" value="<?= (int) $sec['id'] ?>" <?= $checked ?>>
+                            <strong><?= htmlspecialchars($sec['nombre'], ENT_QUOTES, 'UTF-8') ?></strong>
+                            <small>(<code><?= htmlspecialchars($sec['clave'], ENT_QUOTES, 'UTF-8') ?></code>)</small>
                         </label>
                     <?php endforeach; ?>
                 </div>
-            </div>
 
-            <button type="submit" class="btn-submit" style="width: 100%;">Guardar Perfil</button>
-        </form>
-    </div>
-
-    <!-- Tabla de Perfiles -->
-    <div class="table-responsive" style="margin-top: 0;">
-        <table class="admin-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Perfil</th>
-                    <th>Secciones con Acceso</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($perfiles_admin as $p): ?>
-                    <tr>
-                        <td>#<?= (int) $p['id'] ?></td>
-                        <td><strong><?= htmlspecialchars($p['nombre']) ?></strong></td>
-                        <td>
-                            <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
-                                <?php foreach ($p['secciones'] as $sec): ?>
-                                    <span class="badge" style="background-color: #e0f2fe; color: #0369a1;"><?= htmlspecialchars($sec) ?></span>
-                                <?php endforeach; ?>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="badge <?= $p['activo'] ? 'badge-active' : 'badge-inactive' ?>">
-                                <?= $p['activo'] ? 'Activo' : 'Inactivo' ?>
-                            </span>
-                        </td>
-                        <td class="actions-cell">
-                            <button type="button" class="btn-sm btn-edit">Modificar</button>
-                            <button type="button" class="btn-sm btn-toggle">
-                                <?= $p['activo'] ? 'Inactivar' : 'Activar' ?>
-                            </button>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+                <button type="submit" class="btn btn-primary mt-2">Guardar Permisos de <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?></button>
+            </form>
+        </div>
+        <hr>
+    <?php endforeach; ?>
 </div>

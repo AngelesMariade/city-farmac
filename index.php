@@ -4,6 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/controllers/auth_controller.php';
 
 $page = $_GET['page'] ?? 'home';
 
@@ -31,6 +33,13 @@ $adminPages = [
     'admin-perfiles'      => ['view' => 'views/admin/perfiles.php',      'seccion' => 'perfiles',    'layout' => 'admin'],
 ];
 
+// Cierre de sesión
+if ($page === 'admin-logout') {
+    $authController = new AuthController($modelUsuario, $modelPerfil);
+    $authController->logout();
+}
+
+// Carga de vistas públicas
 if (array_key_exists($page, $publicPages)) {
     if ($page === '404') {
         http_response_code(404);
@@ -44,13 +53,25 @@ if (array_key_exists($page, $publicPages)) {
     exit;
 }
 
+// Carga de vistas de administración con verificación centralizada de acceso y permisos
 if (array_key_exists($page, $adminPages)) {
     $route = $adminPages[$page];
+    $authCheck = verificarAccesoAdmin($page, $route['seccion'], $modelPerfil, $modelUsuario);
 
-    // En el próximo paso conectamos acá:
-    // 1. Si no es admin-login / admin-registro y no hay sesión activa -> redirigir a index.php?page=admin-login
-    // 2. Si el usuario está inactivo o sin perfil -> cerrar sesión / denegar acceso
-    // 3. Si $route['seccion'] no está permitida en el perfil del usuario -> http_response_code(403) y vista 403
+    if (!$authCheck['ok']) {
+        if (!empty($authCheck['redirect'])) {
+            header('Location: ' . $authCheck['redirect']);
+            exit;
+        }
+
+        http_response_code(403);
+        require_once __DIR__ . '/includes/header.php';
+        require_once __DIR__ . '/views/403.php';
+        require_once __DIR__ . '/includes/footer.php';
+        exit;
+    }
+
+    $authController = new AuthController($modelUsuario, $modelPerfil);
 
     if ($route['layout'] === 'auth') {
         require_once __DIR__ . '/' . $route['view'];
@@ -62,6 +83,7 @@ if (array_key_exists($page, $adminPages)) {
     exit;
 }
 
+// Cualquier otra ruta inexistente devuelve 404
 http_response_code(404);
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/views/404.php';
