@@ -30,7 +30,6 @@ foreach ($todasCategorias as $c) {
     <a href="<?= BASE_URL ?>index.php?page=admin-producto-form" class="btn-submit" style="text-decoration: none; padding: 0.6rem 1.2rem; font-size: 0.9rem;">+ Nuevo Producto</a>
 </div>
 
-<?php include __DIR__ . '/../../includes/alerts.php'; ?>
 
 <div class="admin-toolbar">
     <form class="filter-form" action="<?= BASE_URL ?>index.php" method="GET">

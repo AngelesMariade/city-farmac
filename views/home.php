@@ -22,21 +22,21 @@ if (!function_exists('renderRatingStars')) {
 <section class="carousel-container">
     <div class="carousel-slides">
         <div class="carousel-slide">
-            <img src="<?= BASE_URL ?>assets/img/banner1.png" alt="Promoción Cuidado Facial">
+            <img src="<?= BASE_URL ?>assets/img/banner1.jpg" alt="Promoción Cuidado Facial">
             <div class="carousel-caption">
                 <h2>Envíos Gratis en Farmacia y Perfumería</h2>
                 <p>En compras superiores a $35.000 a todo el país.</p>
             </div>
         </div>
         <div class="carousel-slide">
-            <img src="<?= BASE_URL ?>assets/img/banner2.png" alt="Descuentos en Perfumería">
+            <img src="<?= BASE_URL ?>assets/img/banner2.jpg" alt="Descuentos en Perfumería">
             <div class="carousel-caption">
                 <h2>Hasta 30% OFF en Fragancias Importadas</h2>
                 <p>Aprovechá las mejores marcas seleccionadas.</p>
             </div>
         </div>
         <div class="carousel-slide">
-            <img src="<?= BASE_URL ?>assets/img/banner3.png" alt="Cuida tu Piel">
+            <img src="<?= BASE_URL ?>assets/img/banner3.jpg" alt="Cuida tu Piel">
             <div class="carousel-caption">
                 <h2>Línea Dermocosmética</h2>
                 <p>Cuidado profesional para tu piel todos los días.</p>

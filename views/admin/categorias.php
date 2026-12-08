@@ -87,8 +87,6 @@ if ($padreFiltro !== null) {
     <?php endif; ?>
 </div>
 
-<?php include __DIR__ . '/../../includes/alerts.php'; ?>
-
 <div class="catalog-layout" style="grid-template-columns: 320px 1fr; margin: 0;">
     <!-- Formulario Nueva / Editar Categoría -->
     <div class="form-card" style="margin: 0; padding: 1.5rem;">

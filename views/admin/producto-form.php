@@ -43,7 +43,6 @@ $destacado = isset($old['destacado']) ? (int)$old['destacado'] : (!empty($produc
         <a href="<?= BASE_URL ?>index.php?page=admin-productos" class="btn-sm btn-view">Volver al listado</a>
     </div>
 
-    <?php include __DIR__ . '/../../includes/alerts.php'; ?>
 
     <form
         action="<?= BASE_URL ?>actions/admin_actions.php?action=guardar_producto"

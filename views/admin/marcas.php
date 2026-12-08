@@ -26,7 +26,6 @@ $marcas_admin = $modelMarca->getAllAdmin();
     <h1>🏷️ Gestión de Marcas</h1>
 </div>
 
-<?php include __DIR__ . '/../../includes/alerts.php'; ?>
 
 <div class="catalog-layout" style="grid-template-columns: 320px 1fr; margin: 0;">
     <!-- Formulario Nueva / Editar Marca -->

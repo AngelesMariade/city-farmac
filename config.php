@@ -15,10 +15,10 @@ $baseUrl = ($scriptDir === '' ? '' : $scriptDir) . '/';
 define('BASE_URL', $baseUrl);
 
 require_once __DIR__ . '/includes/conexion.php';
-require_once __DIR__ . '/models/Categoria.php';
-require_once __DIR__ . '/models/Marca.php';
-require_once __DIR__ . '/models/Producto.php';
-require_once __DIR__ . '/models/Comentario.php';
+require_once __DIR__ . '/models/categoria.php';
+require_once __DIR__ . '/models/marca.php';
+require_once __DIR__ . '/models/producto.php';
+require_once __DIR__ . '/models/comentario.php';
 
 $modelCategoria  = new Categoria($pdo);
 $modelMarca      = new Marca($pdo);

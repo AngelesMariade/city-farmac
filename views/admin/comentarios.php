@@ -39,7 +39,6 @@ $baseFiltroUrl = BASE_URL . "index.php?page=admin-comentarios" . ($prodId !== nu
         <?php endif; ?>
     </div>
 
-    <?php include __DIR__ . '/../../includes/alerts.php'; ?>
 
     <div class="admin-toolbar" style="margin-bottom: 1.25rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
         <strong>Filtrar:</strong>
