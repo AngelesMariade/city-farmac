@@ -11,6 +11,5 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Uploads temporales si no querés versionarlos (opcional)
 # assets/uploads/*
 # !assets/uploads/.gitkeep
