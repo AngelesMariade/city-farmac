@@ -3,12 +3,10 @@
 storage/
 *.log
 
-# Dependencias / sistema
+# Dependencias y archivos del sistema / editor
 vendor/
 node_modules/
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
-# assets/uploads/*
-# !assets/uploads/.gitkeep
