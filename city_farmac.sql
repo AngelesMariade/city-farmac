@@ -70,6 +70,7 @@ CREATE TABLE `comentarios` (
 CREATE TABLE `perfiles` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `nombre` VARCHAR(100) NOT NULL UNIQUE,
+  `descripcion` VARCHAR(255) DEFAULT NULL,
   `activo` TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -106,7 +107,7 @@ CREATE TABLE `usuarios` (
     ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 9. Tabla Áreas de Contacto (opcional si se gestionan/leen desde BD)
+-- 9. Tabla Áreas de Contacto
 CREATE TABLE `areas_contacto` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `nombre` VARCHAR(120) NOT NULL UNIQUE,
@@ -117,7 +118,7 @@ CREATE TABLE `areas_contacto` (
 
 -- SEEDERS / DATOS DE PRUEBA
 
--- 10 Marcas
+-- Marcas
 INSERT INTO `marcas` (`id`, `nombre`, `activo`) VALUES
 (1, 'Dermaglos', 1),
 (2, 'Ciel', 1),
@@ -125,7 +126,7 @@ INSERT INTO `marcas` (`id`, `nombre`, `activo`) VALUES
 (4, 'Elvive', 1),
 (5, 'Dove', 1);
 
--- 3 Categorías Padre y 6 Subcategorías (2 cada una)
+-- Categorías Padre y Subcategorías
 INSERT INTO `categorias` (`id`, `nombre`, `categoria_padre_id`, `activo`) VALUES
 (1, 'Cuidado de la Piel', NULL, 1),
 (2, 'Perfumería y Fragancias', NULL, 1),
@@ -137,7 +138,7 @@ INSERT INTO `categorias` (`id`, `nombre`, `categoria_padre_id`, `activo`) VALUES
 (8, 'Shampoos', 3, 1),
 (9, 'Tratamientos', 3, 1);
 
--- 20 Productos (algunos destacados, algunos inactivos)
+-- Productos
 INSERT INTO `productos` (`id`, `nombre`, `descripcion`, `modelo`, `precio`, `imagen`, `destacado`, `activo`, `categoria_id`, `marca_id`) VALUES
 (1, 'Crema Facial Dermaglos Ultra Hidratacion', 'Hidrata en profundidad por 24 h y previene los primeros signos del envejecimiento.', 'Ultra Hidratacion 50g', 25580.00, 'cremafacial.jpg', 1, 1, 4, 1),
 (2, 'Protector Solar SPF 50 Emulsion', 'Hidrata y nutre la piel. Ideal para pieles sensibles.', 'Emulsion 250ml', 24960.00, 'protectorsolar.jpg', 1, 1, 5, 1),
@@ -160,7 +161,7 @@ INSERT INTO `productos` (`id`, `nombre`, `descripcion`, `modelo`, `precio`, `ima
 (19, 'Nivea Soft Crema Multipropósito (Inactiva)', 'Hidratación refrescante para cara, cuerpo y manos.', 'Soft 100ml', 11000.00, 'nivea soft.jpg', 0, 0, 4, 3),
 (20, 'Máscara Capilar Elvive Keratin (Inactiva)', 'Tratamiento intensivo de reparación.', 'Máscara 300g', 14500.00, 'elvivekeratin.jpg', 0, 0, 9, 4);
 
--- 30 Comentarios (Aprobados y Pendientes)
+-- Comentarios
 INSERT INTO `comentarios` (`producto_id`, `email`, `comentario`, `ranking`, `ip`, `aprobado`, `fecha_creacion`) VALUES
 (1, 'maria@gmail.com', 'Excelente crema, la uso todas las noches.', 5, '127.0.0.1', 1, '2026-10-01 10:00:00'),
 (1, 'juan@hotmail.com', 'Muy liviana y absorbe rápido.', 4, '127.0.0.1', 1, '2026-10-02 11:30:00'),
@@ -194,10 +195,9 @@ INSERT INTO `comentarios` (`producto_id`, `email`, `comentario`, `ranking`, `ip`
 (3, 'gonzalo@gmail.com', 'Comentario pendiente 3.', 3, '127.0.0.1', 0, '2026-10-30 11:00:00');
 
 -- SEEDERS INSTANCIA 3
-
-INSERT INTO `perfiles` (`id`, `nombre`, `activo`) VALUES
-(1, 'Administrador', 1),
-(2, 'Moderador', 1);
+INSERT INTO `perfiles` (`id`, `nombre`, `descripcion`, `activo`) VALUES
+(1, 'Administrador', 'Acceso completo a la administración del sistema', 1),
+(2, 'Moderador', 'Moderación de comentarios', 1);
 
 INSERT INTO `secciones` (`id`, `nombre`, `clave`) VALUES
 (1, 'Productos', 'productos'),
@@ -215,10 +215,9 @@ INSERT INTO `perfil_seccion` (`perfil_id`, `seccion_id`) VALUES
 INSERT INTO `perfil_seccion` (`perfil_id`, `seccion_id`) VALUES
 (2, 4);
 
--- Usuarios de prueba (contraseña de ejemplo: Admin1234! y Moder1234! — reemplazá los hashes generados con password_hash(..., PASSWORD_BCRYPT) en tu entorno)
-
+-- Usuarios de prueba (contraseñas de ejemplo: Admin1234! y Moder1234!)
 INSERT INTO `usuarios` (`id`, `nombre`, `email`, `password`, `perfil_id`, `activo`) VALUES
-(1, 'Admin City Farmac', 'admin@cityfarmac.com', '$2y$10$dSI93SLf27Tee2ZilKeEyuciKsW1RY2.xqIp7M1al4Tc8hYvp.OtS', 1, 1),
+(1, 'Admin City Farmac', 'admin@cityfarmac.com', '$2y$10$4Xp8dA7hkT37skHTk3zTB.xvhdygMVuPT/63M.howogFQjRxjwpqO', 1, 1),
 (2, 'Moderador Comentarios', 'moderador@cityfarmac.com', '$2y$10$tC010gnz2U27rqAvHWzQCOIegDp8.JP1bEz/K1BnR34Ag3SGCI/Cy', 2, 1);
 
 INSERT INTO `areas_contacto` (`id`, `nombre`, `email`, `activo`) VALUES
