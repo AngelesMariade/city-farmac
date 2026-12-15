@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../validators/CatalogoValidator.php';
 
 $action = $_GET['action'] ?? '';
 
@@ -14,10 +15,29 @@ function redirectWithMsg(string $url, string $status, string $msg): void
     exit;
 }
 
+function exigirPermisoAction(string $seccion, Perfil $modelPerfil, Usuario $modelUsuario, string $fallbackUrl): void
+{
+    $authCheck = verificarAccesoAdmin('admin-dashboard', $seccion, $modelPerfil, $modelUsuario);
+    if (!$authCheck['ok']) {
+        if (!empty($authCheck['redirect'])) {
+            header('Location: ' . $authCheck['redirect']);
+            exit;
+        }
+        redirectWithMsg($fallbackUrl, 'error', 'No tenés permisos para realizar esta acción.');
+    }
+}
+
+function obtenerTokenCsrfAction(): ?string
+{
+    return $_POST['_csrf_token'] ?? $_GET['_csrf_token'] ?? null;
+}
+
 // ALTA / EDITAR CATEGORÍA
 if ($action === 'guardar_categoria') {
+    exigirPermisoAction('categorias', $modelPerfil, $modelUsuario, BASE_URL . 'index.php?page=admin-categorias');
+
     $id = !empty($_POST['id']) ? (int)$_POST['id'] : null;
-    $nombre = trim($_POST['nombre'] ?? '');
+    $nombre = trim((string)($_POST['nombre'] ?? ''));
     $padre_id = !empty($_POST['categoria_padre_id']) ? (int)$_POST['categoria_padre_id'] : null;
 
     if ($id && $padre_id === $id) {
@@ -31,9 +51,17 @@ if ($action === 'guardar_categoria') {
         'categoria_padre_id' => $padre_id,
     ];
 
-    if ($nombre === '') {
+    if (!validarCsrf(obtenerTokenCsrfAction())) {
         $_SESSION['old_categoria'] = $oldData;
-        redirectWithMsg($redirectBase, 'error', 'El nombre de la categoría es obligatorio.');
+        redirectWithMsg($redirectBase, 'error', 'El token de seguridad expiró o es inválido. Recargá e intentá de nuevo.');
+    }
+
+    $erroresCategoria = CatalogoValidator::validarCategoria([
+        'nombre' => $nombre,
+    ]);
+    if (!empty($erroresCategoria)) {
+        $_SESSION['old_categoria'] = $oldData;
+        redirectWithMsg($redirectBase, 'error', $erroresCategoria[0]);
     }
 
     if ($padre_id !== null && !$modelCategoria->getById($padre_id)) {
@@ -61,7 +89,13 @@ if ($action === 'guardar_categoria') {
 
 // TOGGLE CATEGORÍA
 if ($action === 'toggle_categoria') {
-    $id = (int)($_GET['id'] ?? 0);
+    exigirPermisoAction('categorias', $modelPerfil, $modelUsuario, BASE_URL . 'index.php?page=admin-categorias');
+
+    if (!validarCsrf(obtenerTokenCsrfAction())) {
+        redirectWithMsg(BASE_URL . "index.php?page=admin-categorias", 'error', 'Token de seguridad inválido.');
+    }
+
+    $id = (int)($_REQUEST['id'] ?? 0);
     if ($id > 0 && $modelCategoria->toggleEstado($id)) {
         redirectWithMsg(BASE_URL . "index.php?page=admin-categorias", 'success', 'Estado actualizado.');
     }
@@ -70,8 +104,10 @@ if ($action === 'toggle_categoria') {
 
 // ALTA / EDITAR MARCA
 if ($action === 'guardar_marca') {
+    exigirPermisoAction('marcas', $modelPerfil, $modelUsuario, BASE_URL . 'index.php?page=admin-marcas');
+
     $id = !empty($_POST['id']) ? (int)$_POST['id'] : null;
-    $nombre = trim($_POST['nombre'] ?? '');
+    $nombre = trim((string)($_POST['nombre'] ?? ''));
 
     $redirectBase = BASE_URL . "index.php?page=admin-marcas" . ($id ? "&editar=" . $id : "");
     $oldData = [
@@ -79,9 +115,17 @@ if ($action === 'guardar_marca') {
         'nombre' => $nombre,
     ];
 
-    if ($nombre === '') {
+    if (!validarCsrf(obtenerTokenCsrfAction())) {
         $_SESSION['old_marca'] = $oldData;
-        redirectWithMsg($redirectBase, 'error', 'El nombre de la marca es obligatorio.');
+        redirectWithMsg($redirectBase, 'error', 'El token de seguridad expiró o es inválido. Recargá e intentá de nuevo.');
+    }
+
+    $erroresMarca = CatalogoValidator::validarMarca([
+        'nombre' => $nombre,
+    ]);
+    if (!empty($erroresMarca)) {
+        $_SESSION['old_marca'] = $oldData;
+        redirectWithMsg($redirectBase, 'error', $erroresMarca[0]);
     }
 
     if ($modelMarca->existeNombre($nombre, $id)) {
@@ -104,7 +148,13 @@ if ($action === 'guardar_marca') {
 
 // TOGGLE MARCA
 if ($action === 'toggle_marca') {
-    $id = (int)($_GET['id'] ?? 0);
+    exigirPermisoAction('marcas', $modelPerfil, $modelUsuario, BASE_URL . 'index.php?page=admin-marcas');
+
+    if (!validarCsrf(obtenerTokenCsrfAction())) {
+        redirectWithMsg(BASE_URL . "index.php?page=admin-marcas", 'error', 'Token de seguridad inválido.');
+    }
+
+    $id = (int)($_REQUEST['id'] ?? 0);
     if ($id > 0 && $modelMarca->toggleEstado($id)) {
         redirectWithMsg(BASE_URL . "index.php?page=admin-marcas", 'success', 'Estado de marca actualizado.');
     }
@@ -113,7 +163,13 @@ if ($action === 'toggle_marca') {
 
 // TOGGLE PRODUCTO
 if ($action === 'toggle_producto') {
-    $id = (int)($_GET['id'] ?? 0);
+    exigirPermisoAction('productos', $modelPerfil, $modelUsuario, BASE_URL . 'index.php?page=admin-productos');
+
+    if (!validarCsrf(obtenerTokenCsrfAction())) {
+        redirectWithMsg(BASE_URL . "index.php?page=admin-productos", 'error', 'Token de seguridad inválido.');
+    }
+
+    $id = (int)($_REQUEST['id'] ?? 0);
     if ($id > 0 && $modelProducto->toggleEstado($id)) {
         redirectWithMsg(BASE_URL . "index.php?page=admin-productos", 'success', 'Estado de producto actualizado.');
     }
@@ -122,7 +178,13 @@ if ($action === 'toggle_producto') {
 
 // MODERAR COMENTARIO
 if ($action === 'toggle_comentario') {
-    $id = (int)($_GET['id'] ?? 0);
+    exigirPermisoAction('comentarios', $modelPerfil, $modelUsuario, BASE_URL . 'index.php?page=admin-comentarios');
+
+    if (!validarCsrf(obtenerTokenCsrfAction())) {
+        redirectWithMsg(BASE_URL . "index.php?page=admin-comentarios", 'error', 'Token de seguridad inválido.');
+    }
+
+    $id = (int)($_REQUEST['id'] ?? 0);
     if ($id > 0 && $modelComentario->toggleAprobado($id)) {
         redirectWithMsg(BASE_URL . "index.php?page=admin-comentarios", 'success', 'Estado del comentario modificado.');
     }
@@ -131,10 +193,12 @@ if ($action === 'toggle_comentario') {
 
 // ALTA Y EDICIÓN DE PRODUCTO CON VALIDACIÓN DE IMAGEN
 if ($action === 'guardar_producto') {
+    exigirPermisoAction('productos', $modelPerfil, $modelUsuario, BASE_URL . 'index.php?page=admin-productos');
+
     $id = !empty($_POST['id']) ? (int)$_POST['id'] : null;
-    $nombre = trim($_POST['nombre'] ?? '');
-    $descripcion = trim($_POST['descripcion'] ?? '');
-    $modelo = trim($_POST['modelo'] ?? '');
+    $nombre = trim((string)($_POST['nombre'] ?? ''));
+    $descripcion = trim((string)($_POST['descripcion'] ?? ''));
+    $modelo = trim((string)($_POST['modelo'] ?? ''));
     $precioRaw = $_POST['precio'] ?? '';
     $precio = is_numeric($precioRaw) ? (float)$precioRaw : 0.0;
     $categoria_id = (int)($_POST['categoria_id'] ?? 0);
@@ -153,9 +217,22 @@ if ($action === 'guardar_producto') {
         'destacado' => $destacado,
     ];
 
-    if ($nombre === '' || $descripcion === '' || $modelo === '' || !is_numeric($precioRaw) || $precio <= 0 || $categoria_id <= 0 || $marca_id <= 0) {
+    if (!validarCsrf(obtenerTokenCsrfAction())) {
         $_SESSION['old_producto'] = $oldProducto;
-        redirectWithMsg($formRedirect, 'error', 'Por favor complete todos los campos obligatorios, un precio mayor a 0 y seleccione categoría y marca.');
+        redirectWithMsg($formRedirect, 'error', 'El token de seguridad expiró o es inválido. Recargá e intentá de nuevo.');
+    }
+
+    $erroresProducto = CatalogoValidator::validarProducto([
+        'nombre'       => $nombre,
+        'descripcion'  => $descripcion,
+        'modelo'       => $modelo,
+        'precio'       => $precioRaw,
+        'categoria_id' => $categoria_id,
+        'marca_id'     => $marca_id,
+    ]);
+    if (!empty($erroresProducto)) {
+        $_SESSION['old_producto'] = $oldProducto;
+        redirectWithMsg($formRedirect, 'error', $erroresProducto[0]);
     }
 
     if (!$modelCategoria->getById($categoria_id)) {
@@ -168,8 +245,12 @@ if ($action === 'guardar_producto') {
         redirectWithMsg($formRedirect, 'error', 'La marca seleccionada no existe.');
     }
 
-    // Procesamiento de Imagen
-    $nombre_imagen = $_POST['imagen_actual'] ?? 'default.jpg';
+    // Procesamiento y validación real de imagen
+    $nombre_imagen = basename((string)($_POST['imagen_actual'] ?? 'default.jpg'));
+    if ($nombre_imagen === '' || $nombre_imagen === '.' || $nombre_imagen === '..') {
+        $nombre_imagen = 'default.jpg';
+    }
+
     if (isset($_FILES['imagen']) && $_FILES['imagen']['error'] !== UPLOAD_ERR_NO_FILE) {
         if ($_FILES['imagen']['error'] !== UPLOAD_ERR_OK) {
             $_SESSION['old_producto'] = $oldProducto;
@@ -192,7 +273,23 @@ if ($action === 'guardar_producto') {
             redirectWithMsg($formRedirect, 'error', 'La imagen excede el peso máximo permitido (2MB).');
         }
 
-        $newFileName = md5(time() . $fileName . random_int(1000, 9999)) . '.' . $fileExtension;
+        $imageInfo = @getimagesize($fileTmpPath);
+        if ($imageInfo === false || empty($imageInfo['mime'])) {
+            $_SESSION['old_producto'] = $oldProducto;
+            redirectWithMsg($formRedirect, 'error', 'El archivo subido no es una imagen válida.');
+        }
+
+        $allowedMimes = [
+            'image/jpeg' => ['jpg', 'jpeg'],
+            'image/png'  => ['png'],
+            'image/webp' => ['webp'],
+        ];
+        if (!isset($allowedMimes[$imageInfo['mime']]) || !in_array($fileExtension, $allowedMimes[$imageInfo['mime']], true)) {
+            $_SESSION['old_producto'] = $oldProducto;
+            redirectWithMsg($formRedirect, 'error', 'El contenido real de la imagen no coincide con su extensión.');
+        }
+
+        $newFileName = bin2hex(random_bytes(16)) . '.' . $fileExtension;
         $uploadFileDir = __DIR__ . '/../assets/img/';
         if (!is_dir($uploadFileDir)) {
             mkdir($uploadFileDir, 0775, true);

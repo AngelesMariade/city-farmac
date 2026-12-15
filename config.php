@@ -3,6 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+
 // Cargar variables de entorno desde .env si existe
 $envPath = __DIR__ . '/.env';
 if (is_readable($envPath)) {
@@ -67,6 +68,10 @@ require_once __DIR__ . '/models/producto.php';
 require_once __DIR__ . '/models/comentario.php';
 require_once __DIR__ . '/models/usuario.php';
 require_once __DIR__ . '/models/perfil.php';
+require_once __DIR__ . '/validators/AuthValidator.php';
+require_once __DIR__ . '/validators/ComentarioValidator.php';
+require_once __DIR__ . '/validators/ContactoValidator.php';
+require_once __DIR__ . '/validators/CatalogoValidator.php';
 
 $modelCategoria  = new Categoria($pdo);
 $modelMarca      = new Marca($pdo);

@@ -6,7 +6,7 @@ Catálogo persistido y administrable para **City Farmac** (cadena de farmacias y
 
 - PHP 8.0 o superior con extensión `pdo_mysql` habilitada.
 - MySQL 8+ o MariaDB.
-- Servidor web local (Apache / XAMPP / Laragon / servidor embebido de PHP).
+- Servidor web local (Apache / XAMPP /visual /  PHP).
 
 ## Configuración de conexión a la base de datos
 
@@ -34,3 +34,27 @@ Revisá `includes/conexion.php` (por defecto configurado para entorno local):
 - Script SQL (`city_farmac.sql`) con estructura y datos de prueba.
 - Diagrama Entidad-Relación (DER) en imagen o PDF.
 - Historial de commits progresivos en Git sobre la Instancia 1 y este `README.md`.
+# City Farmac
+
+Aplicación web en PHP (PDO + MySQL) para el catálogo de farmacia y perfumería y su panel de administración, desarrollada en etapas (Instancias 1, 2 y 3).
+
+## Arquitectura y Capas
+
+- `index.php`: Enrutador centralizado de vistas públicas y del panel de administración, con control de acceso por sección.
+- `config.php` e `includes/conexion.php`: Configuración por entorno (`.env` / variables de entorno) y conexión PDO.
+- `models/`: Acceso a datos (`Producto`, `Categoria`, `Marca`, `Comentario`, `Usuario`, `Perfil`).
+- `controllers/`: Lógica de autenticación, usuarios y perfiles.
+- `services/`: Lógica de negocio y notificaciones (`MailService`, `ComentarioService`, `ContactoService`).
+- `middleware/auth.php`: Manejo de sesión, CSRF (`csrfInput()`, `validarCsrf()`) y permisos por sección (`tienePermisoSeccion()`, `verificarAccesoAdmin()`).
+- `actions/admin_actions.php`: Procesamiento de altas, ediciones, cambios de estado y subida segura de imágenes en el panel.
+- `views/`: Vistas públicas (`home`, `productos`, `producto-detalle`, `contacto`, `login`, `registro`, `404`) y vistas de administración (`admin/*`).
+
+## Configuración de Entorno
+
+1. Importar el script SQL de la base de datos y los seeders correspondientes.
+2. Copiar `.env.example` a `.env` (si aplica) y configurar credenciales de base de datos, `BASE_URL` y parámetros de correo.
+3. Verificar que `.env` y `storage/mails.log` estén incluidos en `.gitignore`.
+
+## Perfiles y Credenciales de Prueba
+
+Documentar acá los perfiles cargados en el seeder (por ejemplo: Administrador, Moderador, Editor/Operador) y los usuarios de prueba con sus respectivos correos y contraseñas de entorno local.

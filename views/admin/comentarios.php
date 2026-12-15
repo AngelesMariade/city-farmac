@@ -1,18 +1,17 @@
 <?php
-
 /** @var Comentario $modelComentario */
 
-$pageTitle = "Moderación de Comentarios - Admin";
+$pageTitle = 'Moderación de Comentarios - Admin';
 
 $estadoParam = $_GET['estado'] ?? '';
 $filtro = ($estadoParam === '1' || $estadoParam === '0') ? $estadoParam : null;
-$prodId = (isset($_GET['prod']) && (int)$_GET['prod'] > 0) ? (int)$_GET['prod'] : null;
+$prodId = (isset($_GET['prod']) && (int) $_GET['prod'] > 0) ? (int) $_GET['prod'] : null;
 
 $comentarios = $modelComentario->getAllAdmin($filtro);
 if ($prodId !== null) {
     $comentarios = array_values(array_filter(
         $comentarios,
-        static fn($item) => (int)($item['producto_id'] ?? 0) === $prodId
+        static fn($item) => (int) ($item['producto_id'] ?? 0) === $prodId
     ));
 }
 
@@ -28,17 +27,20 @@ if (!function_exists('renderStars')) {
     }
 }
 
-$baseFiltroUrl = BASE_URL . "index.php?page=admin-comentarios" . ($prodId !== null ? "&prod=" . $prodId : "");
+$baseFiltroUrl = htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8')
+    . 'index.php?page=admin-comentarios'
+    . ($prodId !== null ? '&prod=' . $prodId : '');
 ?>
 
 <div class="admin-container">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
         <h1>💬 Moderación de Comentarios</h1>
         <?php if ($prodId !== null): ?>
-            <a href="<?= BASE_URL ?>index.php?page=admin-comentarios" class="btn-sm btn-view">Ver todos los productos</a>
+            <a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>index.php?page=admin-comentarios" class="btn-sm btn-view">
+                Ver todos los productos
+            </a>
         <?php endif; ?>
     </div>
-
 
     <div class="admin-toolbar" style="margin-bottom: 1.25rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
         <strong>Filtrar:</strong>
@@ -73,25 +75,27 @@ $baseFiltroUrl = BASE_URL . "index.php?page=admin-comentarios" . ($prodId !== nu
                     <?php foreach ($comentarios as $c): ?>
                         <?php $aprobado = !empty($c['aprobado']); ?>
                         <tr>
-                            <td>#<?= (int)$c['id'] ?></td>
-                            <td><strong><?= htmlspecialchars($c['producto_nombre']) ?></strong></td>
-                            <td><?= htmlspecialchars($c['email']) ?></td>
+                            <td>#<?= (int) $c['id'] ?></td>
+                            <td><strong><?= htmlspecialchars($c['producto_nombre'], ENT_QUOTES, 'UTF-8') ?></strong></td>
+                            <td><?= htmlspecialchars($c['email'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td style="color: var(--star-color, #f59e0b); font-size: 0.95rem;">
-                                <?= renderStars((int)$c['ranking']) ?> (<?= (int)$c['ranking'] ?>/5)
+                                <?= renderStars((int) $c['ranking']) ?> (<?= (int) $c['ranking'] ?>/5)
                             </td>
-                            <td style="max-width: 280px; font-size: 0.85rem;"><?= htmlspecialchars($c['comentario']) ?></td>
-                            <td><?= htmlspecialchars($c['fecha_creacion']) ?></td>
+                            <td style="max-width: 280px; font-size: 0.85rem;"><?= htmlspecialchars($c['comentario'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars($c['fecha_creacion'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <span class="badge <?= $aprobado ? 'badge-active' : 'badge-inactive' ?>">
                                     <?= $aprobado ? 'Aprobado' : 'Pendiente' ?>
                                 </span>
                             </td>
                             <td class="actions-cell">
-                                <a
-                                    href="<?= BASE_URL ?>actions/admin_actions.php?action=toggle_comentario&id=<?= (int)$c['id'] ?>"
-                                    class="btn-sm <?= $aprobado ? 'btn-toggle' : 'btn-edit' ?>">
-                                    <?= $aprobado ? 'Desaprobar' : 'Aprobar' ?>
-                                </a>
+                                <form action="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>actions/admin_actions.php?action=toggle_comentario" method="POST" style="display: inline;">
+                                    <?= csrfInput() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+                                    <button type="submit" class="btn-sm <?= $aprobado ? 'btn-toggle' : 'btn-edit' ?>">
+                                        <?= $aprobado ? 'Desaprobar' : 'Aprobar' ?>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

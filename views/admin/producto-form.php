@@ -13,60 +13,62 @@ if ($old !== null) {
     unset($_SESSION['old_producto']);
 }
 
-$id = isset($_GET['id']) ? (int)$_GET['id'] : (int)($old['id'] ?? 0);
+$id = isset($_GET['id']) ? (int) $_GET['id'] : (int) ($old['id'] ?? 0);
 $producto = ($id > 0) ? $modelProducto->getByIdAdmin($id) : null;
 
 $esEdicion = !empty($producto) || $id > 0;
-$pageTitle = $esEdicion ? "Editar Producto - Admin" : "Nuevo Producto - Admin";
+$pageTitle = $esEdicion ? 'Editar Producto - Admin' : 'Nuevo Producto - Admin';
 
 $categorias = $modelCategoria->getAllAdmin();
 $marcas = $modelMarca->getAllAdmin();
 
 $mapaCategorias = [];
 foreach ($categorias as $c) {
-    $mapaCategorias[(int)$c['id']] = $c;
+    $mapaCategorias[(int) $c['id']] = $c;
 }
 
 $nombre = $old['nombre'] ?? ($producto['nombre'] ?? '');
 $modelo = $old['modelo'] ?? ($producto['modelo'] ?? '');
 $precio = $old['precio'] ?? ($producto['precio'] ?? '');
-$categoriaId = isset($old['categoria_id']) ? (int)$old['categoria_id'] : (int)($producto['categoria_id'] ?? 0);
-$marcaId = isset($old['marca_id']) ? (int)$old['marca_id'] : (int)($producto['marca_id'] ?? 0);
+$categoriaId = isset($old['categoria_id']) ? (int) $old['categoria_id'] : (int) ($producto['categoria_id'] ?? 0);
+$marcaId = isset($old['marca_id']) ? (int) $old['marca_id'] : (int) ($producto['marca_id'] ?? 0);
 $imagenActual = $producto['imagen'] ?? 'default.jpg';
 $descripcion = $old['descripcion'] ?? ($producto['descripcion'] ?? '');
-$destacado = isset($old['destacado']) ? (int)$old['destacado'] : (!empty($producto['destacado']) ? 1 : 0);
+$destacado = isset($old['destacado']) ? (int) $old['destacado'] : (!empty($producto['destacado']) ? 1 : 0);
+
+$baseUrlEsc = htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8');
 ?>
 
 <div class="admin-container">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
         <h1><?= $esEdicion ? '✏️ Editar Producto #' . $id : '➕ Nuevo Producto' ?></h1>
-        <a href="<?= BASE_URL ?>index.php?page=admin-productos" class="btn-sm btn-view">Volver al listado</a>
+        <a href="<?= $baseUrlEsc ?>index.php?page=admin-productos" class="btn-sm btn-view">Volver al listado</a>
     </div>
 
-
     <form
-        action="<?= BASE_URL ?>actions/admin_actions.php?action=guardar_producto"
+        action="<?= $baseUrlEsc ?>actions/admin_actions.php?action=guardar_producto"
         method="POST"
         enctype="multipart/form-data"
         class="admin-form">
+        <?= csrfInput() ?>
         <?php if ($id > 0): ?>
             <input type="hidden" name="id" value="<?= $id ?>">
         <?php endif; ?>
-        <input type="hidden" name="imagen_actual" value="<?= htmlspecialchars($imagenActual) ?>">
+        <input type="hidden" name="imagen_actual" value="<?= htmlspecialchars($imagenActual, ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="form-group">
             <label for="nombre">Nombre del producto *</label>
-            <input type="text" id="nombre" name="nombre" class="form-control" value="<?= htmlspecialchars($nombre) ?>" required>
+            <input type="text" id="nombre" name="nombre" class="form-control" value="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
 
         <div class="form-group">
             <label for="modelo">Modelo / Presentación *</label>
-            <input type="text" id="modelo" name="modelo" class="form-control" value="<?= htmlspecialchars($modelo) ?>" required>
+            <input type="text" id="modelo" name="modelo" class="form-control" value="<?= htmlspecialchars($modelo, ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
 
         <div class="form-group">
             <label for="precio">Precio *</label>
-            <input type="number" step="0.01" min="0.01" id="precio" name="precio" class="form-control" value="<?= htmlspecialchars((string)$precio) ?>" required>
+            <input type="number" step="0.01" min="0.01" id="precio" name="precio" class="form-control" value="<?= htmlspecialchars((string) $precio, ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
 
         <div class="form-group">
@@ -75,14 +77,14 @@ $destacado = isset($old['destacado']) ? (int)$old['destacado'] : (!empty($produc
                 <option value="">Seleccioná una categoría</option>
                 <?php foreach ($categorias as $cat): ?>
                     <?php
-                    $catIdItem = (int)$cat['id'];
-                    $padreIdItem = !empty($cat['categoria_padre_id']) ? (int)$cat['categoria_padre_id'] : null;
+                    $catIdItem = (int) $cat['id'];
+                    $padreIdItem = !empty($cat['categoria_padre_id']) ? (int) $cat['categoria_padre_id'] : null;
                     $labelCat = ($padreIdItem && isset($mapaCategorias[$padreIdItem]))
                         ? $mapaCategorias[$padreIdItem]['nombre'] . ' > ' . $cat['nombre']
                         : $cat['nombre'];
                     ?>
                     <option value="<?= $catIdItem ?>" <?= ($categoriaId === $catIdItem) ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($labelCat) ?>
+                        <?= htmlspecialchars($labelCat, ENT_QUOTES, 'UTF-8') ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -93,9 +95,9 @@ $destacado = isset($old['destacado']) ? (int)$old['destacado'] : (!empty($produc
             <select id="marca_id" name="marca_id" class="form-control" required>
                 <option value="">Seleccioná una marca</option>
                 <?php foreach ($marcas as $m): ?>
-                    <?php $marcaIdItem = (int)$m['id']; ?>
+                    <?php $marcaIdItem = (int) $m['id']; ?>
                     <option value="<?= $marcaIdItem ?>" <?= ($marcaId === $marcaIdItem) ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($m['nombre']) ?>
+                        <?= htmlspecialchars($m['nombre'], ENT_QUOTES, 'UTF-8') ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -107,12 +109,12 @@ $destacado = isset($old['destacado']) ? (int)$old['destacado'] : (!empty($produc
             <?php if ($esEdicion && !empty($imagenActual)): ?>
                 <div style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
                     <img
-                        src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($imagenActual) ?>"
-                        alt="<?= htmlspecialchars($nombre) ?>"
+                        src="<?= $baseUrlEsc ?>assets/img/<?= htmlspecialchars($imagenActual, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?>"
                         style="width: 64px; height: 64px; object-fit: cover; border-radius: 6px;"
-                        onerror="this.onerror=null;this.src='<?= BASE_URL ?>assets/img/default.jpg';">
+                        onerror="this.onerror=null;this.src='<?= $baseUrlEsc ?>assets/img/default.jpg';">
                     <span style="font-size: 0.85rem; color: #64748b;">
-                        Imagen actual: <?= htmlspecialchars($imagenActual) ?>
+                        Imagen actual: <?= htmlspecialchars($imagenActual, ENT_QUOTES, 'UTF-8') ?>
                     </span>
                 </div>
             <?php endif; ?>
@@ -120,7 +122,7 @@ $destacado = isset($old['destacado']) ? (int)$old['destacado'] : (!empty($produc
 
         <div class="form-group">
             <label for="descripcion">Descripción *</label>
-            <textarea id="descripcion" name="descripcion" rows="4" class="form-control" required><?= htmlspecialchars($descripcion) ?></textarea>
+            <textarea id="descripcion" name="descripcion" rows="4" class="form-control" required><?= htmlspecialchars($descripcion, ENT_QUOTES, 'UTF-8') ?></textarea>
         </div>
 
         <div class="form-group">

@@ -52,4 +52,29 @@ class Comentario
         $stmt = $this->pdo->prepare("UPDATE comentarios SET aprobado = NOT aprobado WHERE id = ?");
         return $stmt->execute([(int)$id]);
     }
+
+    public function yaComentoHoyPorIp(string $ip): bool
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM comentarios WHERE ip = :ip AND DATE(fecha_creacion) = CURDATE()"
+        );
+        $stmt->execute([':ip' => $ip]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function crearPendiente(array $data): bool
+    {
+        $stmt = $this->pdo->prepare(
+            "INSERT INTO comentarios (producto_id, email, comentario, ranking, ip, aprobado, fecha_creacion)
+             VALUES (:producto_id, :email, :comentario, :ranking, :ip, :aprobado, NOW())"
+        );
+        return $stmt->execute([
+            ':producto_id' => (int) $data['producto_id'],
+            ':email'       => (string) $data['email'],
+            ':comentario'  => (string) $data['comentario'],
+            ':ranking'     => (int) $data['ranking'],
+            ':ip'          => (string) $data['ip'],
+            ':aprobado'    => isset($data['aprobado']) ? (int) $data['aprobado'] : 0,
+        ]);
+    }
 }
