@@ -1,29 +1,52 @@
 <?php
 
-class ContactoValidator
+class CatalogoValidator
 {
-    public static function validar(array $data, array $areasPermitidas = []): array
+    public static function validarCategoria(array $data): array
     {
         $errores = [];
         $nombre = trim((string) ($data['nombre'] ?? ''));
-        $email = trim((string) ($data['email'] ?? ''));
-        $area = trim((string) ($data['area'] ?? ''));
-        $mensaje = trim((string) ($data['mensaje'] ?? ''));
 
-        if ($nombre === '' || mb_strlen($nombre) < 2) {
-            $errores[] = 'Ingresá tu nombre completo.';
+        if ($nombre === '') {
+            $errores[] = 'El nombre de la categoría es obligatorio.';
         }
 
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errores[] = 'Ingresá un correo electrónico válido.';
+        return $errores;
+    }
+
+    public static function validarMarca(array $data): array
+    {
+        $errores = [];
+        $nombre = trim((string) ($data['nombre'] ?? ''));
+
+        if ($nombre === '') {
+            $errores[] = 'El nombre de la marca es obligatorio.';
         }
 
-        if ($area === '' || (!empty($areasPermitidas) && !array_key_exists($area, $areasPermitidas))) {
-            $errores[] = 'Seleccioná un área de consulta válida.';
+        return $errores;
+    }
+
+    public static function validarProducto(array $data): array
+    {
+        $errores = [];
+        $nombre = trim((string) ($data['nombre'] ?? ''));
+        $descripcion = trim((string) ($data['descripcion'] ?? ''));
+        $modelo = trim((string) ($data['modelo'] ?? ''));
+        $precioRaw = $data['precio'] ?? '';
+        $precio = is_numeric($precioRaw) ? (float) $precioRaw : 0.0;
+        $categoriaId = (int) ($data['categoria_id'] ?? 0);
+        $marcaId = (int) ($data['marca_id'] ?? 0);
+
+        if ($nombre === '' || $descripcion === '' || $modelo === '') {
+            $errores[] = 'Nombre, modelo y descripción son obligatorios.';
         }
 
-        if ($mensaje === '' || mb_strlen($mensaje) < 10) {
-            $errores[] = 'El mensaje debe contener al menos 10 caracteres.';
+        if (!is_numeric($precioRaw) || $precio <= 0) {
+            $errores[] = 'Ingresá un precio válido mayor a 0.';
+        }
+
+        if ($categoriaId <= 0 || $marcaId <= 0) {
+            $errores[] = 'Seleccioná una categoría y una marca válidas.';
         }
 
         return $errores;
