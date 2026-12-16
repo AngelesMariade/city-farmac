@@ -5,6 +5,85 @@
     padding: 0;
 }
 
+:root {
+    --primary: #00addb;
+    --primary-dark: #00dee5;
+    --accent: #2b3a4a;
+    --bg-light: #f4f6f8;
+    --text-color: #333333;
+    --text-muted: #666666;
+    --border-color: #e0e0e0;
+    --star-color: #ffc107;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    color: var(--text-color);
+    background-color: var(--bg-light);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Header & Navegación */
+.main-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.main-header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 1.5rem;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.main-nav ul {
+    display: flex;
+    list-style: none;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.main-nav a {
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: 500;
+}
+
+.main-nav a:hover {
+    color: var(--primary);
+}
+
+.btn-admin {
+    background-color: var(--accent);
+    color: #ffffff !important;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+}
+
+.hero h1 {
+    font-size: 2.8rem;
+    margin-bottom: 0.3rem;
+}
+
 /* Carrusel / Banner Rotativo */
 .carousel-container {
     position: relative;
@@ -13,7 +92,7 @@
     margin: 1.5rem auto 2.5rem auto;
     overflow: hidden;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .carousel-slides {
@@ -105,91 +184,14 @@
     .carousel-slide img {
         height: 220px;
     }
+
     .carousel-caption h2 {
         font-size: 1.2rem;
     }
+
     .carousel-caption p {
         font-size: 0.85rem;
     }
-}
-
-:root {
-    --primary:#00addb;
-    --primary-dark: #00dee5;
-    --accent: #2b3a4a;
-    --bg-light: #f4f6f8;
-    --text-color: #333333;
-    --text-muted: #666666;
-    --border-color: #e0e0e0;
-    --star-color: #ffc107;
-}
-
-body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-    color: var(--text-color);
-    background-color: var(--bg-light);
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-.container {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1rem;
-}
-
-/* Header & Navegación */
-.main-header {
-    background-color: #ffffff;
-    border-bottom: 1px solid var(--border-color);
-    padding: 1rem 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.main-header .container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.logo {
-    font-size: 1.5rem;
-    color: var(--primary);
-    text-decoration: none;
-}
-
-.main-nav ul {
-    display: flex;
-    list-style: none;
-    gap: 1.5rem;
-    align-items: center;
-}
-
-.main-nav a {
-    text-decoration: none;
-    color: var(--text-color);
-    font-weight: 500;
-}
-
-.main-nav a:hover {
-    color: var(--primary);
-}
-
-.btn-admin {
-    background-color: var(--accent);
-    color: #ffffff !important;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-}
-
-.hero h1 {
-    font-size: 2.8rem;
-    margin-bottom: 0.3rem;
 }
 
 /* Sección de Productos Destacados */
@@ -221,7 +223,7 @@ body {
 
 .product-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
 }
 
 .product-card-img {
@@ -638,6 +640,7 @@ textarea.form-control {
 .btn-submit:hover {
     background-color: var(--primary-dark);
 }
+
 /* Componente Reutilizable de Alertas */
 .alert-box {
     display: flex;
@@ -741,4 +744,3 @@ textarea.form-control {
     color: var(--text-muted);
     margin-bottom: 2rem;
 }
-
