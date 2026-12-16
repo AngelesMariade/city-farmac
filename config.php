@@ -3,7 +3,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-
 // Cargar variables de entorno desde .env si existe
 $envPath = __DIR__ . '/.env';
 if (is_readable($envPath)) {

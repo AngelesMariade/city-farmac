@@ -18,7 +18,7 @@ if (!function_exists('renderRatingStars')) {
 }
 ?>
 
-<!-- Carrusel Banner Promocional -->
+<!-- Carrusel Banner -->
 <section class="carousel-container">
     <div class="carousel-slides">
         <div class="carousel-slide">

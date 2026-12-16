@@ -9,6 +9,7 @@ require_once __DIR__ . '/controllers/auth_controller.php';
 
 $page = $_GET['page'] ?? 'home';
 
+
 // Rutas públicas
 $publicPages = [
     'home'             => 'views/home.php',
