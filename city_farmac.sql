@@ -215,10 +215,10 @@ INSERT INTO `perfil_seccion` (`perfil_id`, `seccion_id`) VALUES
 INSERT INTO `perfil_seccion` (`perfil_id`, `seccion_id`) VALUES
 (2, 4);
 
--- Usuarios de prueba (contraseñas de ejemplo: Admin1234! y Moder1234!)
+-- Usuarios de prueba (contraseñas de ejemplo: admin2026 y Moder1234!)
 INSERT INTO `usuarios` (`id`, `nombre`, `email`, `password`, `perfil_id`, `activo`) VALUES
 (1, 'Admin City Farmac', 'admin@cityfarmac.com', '$2y$10$4Xp8dA7hkT37skHTk3zTB.xvhdygMVuPT/63M.howogFQjRxjwpqO', 1, 1),
-(2, 'Moderador Comentarios', 'moderador@cityfarmac.com', '$2y$10$tC010gnz2U27rqAvHWzQCOIegDp8.JP1bEz/K1BnR34Ag3SGCI/Cy', 2, 1);
+(2, 'Moderador Comentarios', 'moderador@cityfarmac.com', '$2y$10$wPRVyx52rfpyChqDpidBkeX0e3CSvGWUYpwsSsHk3H9/DAfXVVVAe', 2, 1);
 
 INSERT INTO `areas_contacto` (`id`, `nombre`, `email`, `activo`) VALUES
 (1, 'Atención al Cliente', 'atencion@cityfarmac.com', 1),

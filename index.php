@@ -66,7 +66,7 @@ if (array_key_exists($page, $adminPages)) {
 
         http_response_code(403);
         require_once __DIR__ . '/includes/header.php';
-        require_once __DIR__ . '/views/403.php';
+        require_once __DIR__ . '/views/404.php';
         require_once __DIR__ . '/includes/footer.php';
         exit;
     }
